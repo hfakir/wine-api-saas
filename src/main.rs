@@ -181,9 +181,9 @@ async fn main() {
         .await
         .expect("failed to connect to sqlite:wine_ratings.db");
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
         .await
-        .expect("failed to bind 127.0.0.1:3000");
+        .expect("failed to bind 0.0.0.0:3000");
     axum::serve(listener, create_app(pool)).await.unwrap();
 }
 
