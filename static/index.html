@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SommAPI — High-Performance Wine Intelligence & Sommelier Ratings API</title>
+  <meta name="description" content="Query 120,000+ curated wines, sommelier ratings, terroir regions, and sensory tasting notes via a lightning-fast REST API. Sub-15ms edge latency for e-commerce, cellar apps, and AI sommeliers.">
+  <meta name="keywords" content="wine api, sommelier ratings, wine database, wine data api, wine reviews, wine pairing api, REST api wine">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0a060d;
+      --bg-surface: #120c18;
+      --bg-card: rgba(26, 17, 36, 0.72);
+      --bg-card-hover: rgba(38, 25, 52, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-wine: rgba(192, 53, 94, 0.35);
+      --accent-wine: #c0355e;
+      --accent-wine-light: #e64c77;
+      --accent-wine-dark: #7a1b36;
+      --accent-gold: #f5cf82;
+      --accent-gold-dark: #c99c3d;
+      --text-main: #f8f7fa;
+      --text-muted: #a69fb0;
+      --code-bg: #0d0913;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Ambient Wine Glow Background */
+    .bg-ambient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(192, 53, 94, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(245, 207, 130, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(122, 27, 54, 0.16) 0%, transparent 55%),
+        linear-gradient(180deg, #0a060d 0%, #0d0813 50%, #070409 100%);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .text-wine {
+      color: var(--accent-wine-light) !important;
+    }
+
+    .text-gold {
+      color: var(--accent-gold) !important;
+    }
+
+    .gradient-text-wine {
+      background: linear-gradient(135deg, #ffffff 15%, #f5cf82 50%, #e64c77 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-text-gold {
+      background: linear-gradient(135deg, #fcebc2 0%, #f5cf82 50%, #c99c3d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-wine);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px -10px rgba(192, 53, 94, 0.2);
+    }
+
+    /* Buttons */
+    .btn-wine-primary {
+      background: linear-gradient(135deg, var(--accent-wine) 0%, #901f42 100%);
+      color: #ffffff;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 0.75rem 1.75rem;
+      box-shadow: 0 4px 20px rgba(192, 53, 94, 0.4);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-wine-primary:hover {
+      background: linear-gradient(135deg, var(--accent-wine-light) 0%, var(--accent-wine) 100%);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(192, 53, 94, 0.6);
+    }
+
+    .btn-gold-primary {
+      background: linear-gradient(135deg, #f5cf82 0%, #d4af37 100%);
+      color: #1a0f03;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.75rem;
+      box-shadow: 0 4px 20px rgba(245, 207, 130, 0.35);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-gold-primary:hover {
+      background: linear-gradient(135deg, #fae0a2 0%, #e2be49 100%);
+      color: #120902;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(245, 207, 130, 0.5);
+    }
+
+    .btn-outline-glass {
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-outline-glass:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Badges */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(192, 53, 94, 0.14);
+      border: 1px solid rgba(192, 53, 94, 0.35);
+      color: #f7b4c8;
+    }
+
+    .pill-badge.gold {
+      background: rgba(245, 207, 130, 0.12);
+      border-color: rgba(245, 207, 130, 0.35);
+      color: #f7d79b;
+    }
+
+    .pill-badge.green {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.3);
+      color: #86efac;
+    }
+
+    /* Terminal / Code Window */
+    .terminal-window {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .terminal-header {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+
+    .code-content {
+      padding: 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    /* JSON Syntax Colors */
+    .json-key { color: #f5cf82; font-weight: 600; }
+    .json-string { color: #86efac; }
+    .json-number { color: #67e8f9; }
+    .json-boolean { color: #f472b6; }
+    .json-null { color: #94a3b8; }
+
+    /* Navigation */
+    .navbar-glass {
+      background: rgba(10, 6, 13, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+      padding: 0.5rem 0.9rem !important;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff !important;
+    }
+
+    /* Interactive Tabs */
+    .nav-pills-custom .nav-link {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.45rem 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pills-custom .nav-link.active {
+      background: rgba(192, 53, 94, 0.25);
+      color: #ffffff;
+      border-color: var(--accent-wine);
+    }
+
+    /* Pricing card highlight */
+    .pricing-card-popular {
+      border: 2px solid var(--accent-wine);
+      position: relative;
+      background: linear-gradient(180deg, rgba(192, 53, 94, 0.12) 0%, rgba(26, 17, 36, 0.85) 100%);
+      box-shadow: 0 10px 40px rgba(192, 53, 94, 0.25);
+    }
+
+    .popular-ribbon {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--accent-wine) 0%, #e64c77 100%);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 1.1rem;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(192, 53, 94, 0.5);
+    }
+
+    /* Feature Icon Containers */
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+      background: rgba(192, 53, 94, 0.14);
+      color: var(--accent-wine-light);
+      border: 1px solid rgba(192, 53, 94, 0.3);
+    }
+
+    .icon-box.gold {
+      background: rgba(245, 207, 130, 0.14);
+      color: var(--accent-gold);
+      border-color: rgba(245, 207, 130, 0.3);
+    }
+
+    .icon-box.cyan {
+      background: rgba(103, 232, 249, 0.14);
+      color: #67e8f9;
+      border-color: rgba(103, 232, 249, 0.3);
+    }
+
+    /* Endpoint Method Pills */
+    .method-get {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    /* Accordion Custom Styling */
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px !important;
+      margin-bottom: 0.85rem;
+      overflow: hidden;
+    }
+
+    .accordion-button {
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 600;
+      padding: 1.25rem 1.5rem;
+      box-shadow: none !important;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background: rgba(192, 53, 94, 0.1);
+      color: #ffffff;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .accordion-button::after {
+      filter: invert(1);
+    }
+
+    .accordion-body {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* Custom Form Controls */
+    .form-control-custom, .form-select-custom {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
+    }
+
+    .form-control-custom:focus, .form-select-custom:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent-wine);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(192, 53, 94, 0.25);
+    }
+
+    .form-range::-webkit-slider-thumb {
+      background: var(--accent-wine);
+    }
+
+    /* Testimonial Avatar */
+    .avatar-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-wine);
+      object-fit: cover;
+    }
+
+    /* Toast Notification */
+    .toast-container-custom {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1090;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* Comparison Table */
+    .table-compare th, .table-compare td {
+      padding: 1rem 1.25rem;
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Rating Stars */
+    .rating-stars {
+      color: var(--accent-gold);
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+    }
+
+    /* Footer styling */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #070409;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-wine);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Ambient Background Lighting -->
+  <div class="bg-ambient"></div>
+
+  <!-- Toast Notification for Copy Actions -->
+  <div class="toast-container-custom">
+    <div id="copyToast" class="toast align-items-center text-white bg-dark border border-wine" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          <i class="bi bi-check-circle-fill text-success fs-5"></i>
+          <span id="toastMessage">Copied to clipboard!</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-glass sticky-top py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <div style="width: 38px; height: 38px;">
+          <svg viewBox="0 0 64 64" width="100%" height="100%">
+            <circle cx="32" cy="32" r="30" fill="#180e21" stroke="#c0355e" stroke-width="2.5"/>
+            <path d="M22 18 C22 28, 26 34, 31 35 L31 46 L25 46 C24 46, 23 47, 23 48 C23 49, 24 50, 25 50 L39 50 C40 50, 41 49, 41 48 C41 47, 40 46, 39 46 L33 46 L33 35 C38 34, 42 28, 42 18 Z" fill="none" stroke="#f5cf82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 23 C26 29, 38 29, 40 23 C39 31, 25 31, 24 23 Z" fill="#c0355e"/>
+            <path d="M14 26 L10 32 L14 38" fill="none" stroke="#c0355e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M50 26 L54 32 L50 38" fill="none" stroke="#c0355e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="fw-bold fs-4 tracking-tight text-white">Somm<span class="text-wine">API</span></span>
+          <span class="badge text-bg-dark border border-subtle ms-1 font-mono d-none d-sm-inline-block" style="font-size: 0.68rem; color: #f5cf82 !important;">v1.0 REST</span>
+        </div>
+      </a>
+
+      <!-- Liveness Status Badge -->
+      <div class="d-none d-xl-flex align-items-center gap-2 pill-badge green ms-3">
+        <span class="live-dot"></span>
+        <span>Systems Operational • 99.99% SLA</span>
+      </div>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="#endpoints">Endpoints</a></li>
+          <li class="nav-item"><a class="nav-link" href="#playground">Sandbox</a></li>
+          <li class="nav-item"><a class="nav-link" href="#use-cases">Solutions</a></li>
+          <li class="nav-item"><a class="nav-link" href="#integration">SDKs</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            <button class="btn btn-wine-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+              <i class="bi bi-key-fill text-gold"></i> Get Free API Key
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="py-5 py-lg-6 position-relative">
+    <div class="container pt-3 pt-lg-4">
+      <div class="row align-items-center g-5">
+        <!-- Hero Copy -->
+        <div class="col-lg-6 text-center text-lg-start">
+          <div class="d-inline-flex align-items-center gap-2 pill-badge mb-3">
+            <i class="bi bi-award-fill text-gold"></i>
+            <span>The #1 Rated Developer API for Wine Intelligence</span>
+          </div>
+
+          <h1 class="display-4 fw-extrabold mb-3 lh-sm">
+            Enrich Your Wine Apps With <span class="gradient-text-wine">120,000+ Curated Ratings</span> & Tasting Notes.
+          </h1>
+
+          <p class="lead text-muted mb-4 fs-5">
+            Stop scraping fragile wine sites or dealing with stale spreadsheets. Access sub-15ms sommelier scores, sensory tasting descriptors, regional appellations, and vintage varietals via one clean, high-performance REST API.
+          </p>
+
+          <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
+            <button class="btn btn-wine-primary btn-lg" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+              <i class="bi bi-lightning-charge-fill text-gold"></i> Get Your API Key Free
+            </button>
+            <a href="#playground" class="btn btn-outline-glass btn-lg">
+              <i class="bi bi-play-circle-fill text-wine"></i> Test Live Sandbox
+            </a>
+          </div>
+
+          <!-- Micro Trust Signals -->
+          <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-4 pt-2 text-muted font-mono" style="font-size: 0.82rem;">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check2-circle text-success fs-6"></i>
+              <span>1,000 Free Reqs / Mo</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-success fs-6"></i>
+              <span>No Credit Card</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-stopwatch text-success fs-6"></i>
+              <span>Instant Setup (&lt;60s)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Interactive Preview Window -->
+        <div class="col-lg-6">
+          <div class="terminal-window">
+            <div class="terminal-header">
+              <div class="terminal-dots">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="font-mono text-muted d-flex align-items-center gap-2" style="font-size: 0.78rem;">
+                <span class="badge bg-success-subtle text-success border border-success-subtle">200 OK</span>
+                <span id="heroLatencyBadge">11ms</span>
+                <span>• Edge US-East</span>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyHeroSnippet()">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+
+            <!-- Preset Request Switcher Tabs -->
+            <div class="p-2 border-bottom border-dark-subtle bg-dark bg-opacity-50">
+              <div class="d-flex flex-wrap gap-1 font-mono" style="font-size: 0.75rem;">
+                <button class="btn btn-sm text-start py-1 px-2 border-0 rounded text-light hero-tab-btn active" style="background: rgba(192, 53, 94, 0.3);" onclick="selectHeroQuery('top_rated', this)">
+                  <span class="text-wine">GET</span> /wines?min_rating=92&sort=-rating
+                </button>
+                <button class="btn btn-sm text-start py-1 px-2 border-0 rounded text-muted hero-tab-btn" onclick="selectHeroQuery('search_bourbon', this)">
+                  <span class="text-wine">GET</span> /wines?q=bourbon
+                </button>
+                <button class="btn btn-sm text-start py-1 px-2 border-0 rounded text-muted hero-tab-btn" onclick="selectHeroQuery('region_california', this)">
+                  <span class="text-wine">GET</span> /regions/California/wines
+                </button>
+              </div>
+            </div>
+
+            <!-- Syntax Highlighted JSON Preview -->
+            <div class="code-content" id="heroCodeDisplay">
+<pre class="m-0"><code>[
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">1000</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"1000 Stories Bourbon Barrel Aged Batch Blue Carignan 2016"</span>,
+    <span class="json-key">"region"</span>: <span class="json-string">"Mendocino, California"</span>,
+    <span class="json-key">"variety"</span>: <span class="json-string">"Red Wine"</span>,
+    <span class="json-key">"rating"</span>: <span class="json-number">91.0</span>,
+    <span class="json-key">"notes"</span>: <span class="json-string">"This is a very special, limited release wine that offers rich dark berry aromas, spiced oak, roasted vanilla bean, and a velvety lingering finish from American bourbon barrel maturation."</span>
+  },
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">1001</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"Caymus Special Selection Cabernet Sauvignon 2018"</span>,
+    <span class="json-key">"region"</span>: <span class="json-string">"Napa Valley, California"</span>,
+    <span class="json-key">"variety"</span>: <span class="json-string">"Cabernet Sauvignon"</span>,
+    <span class="json-key">"rating"</span>: <span class="json-number">95.0</span>,
+    <span class="json-key">"notes"</span>: <span class="json-string">"Luxuriously concentrated cassis, blackberry compote, mocha, and supple polished tannins with opulent texture."</span>
+  }
+]</code></pre>
+            </div>
+            <div class="px-3 py-2 bg-black bg-opacity-40 border-top border-dark-subtle d-flex justify-content-between align-items-center">
+              <span class="font-mono text-muted" style="font-size: 0.72rem;">Content-Type: application/json; charset=utf-8</span>
+              <span class="font-mono text-wine" style="font-size: 0.72rem;">Powered by Rust & Axum</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Metrics / Live Stats Ticker -->
+  <section class="py-4 border-top border-bottom border-subtle" style="background: rgba(18, 12, 24, 0.45);">
+    <div class="container">
+      <div class="row g-4 text-center justify-content-center">
+        <div class="col-6 col-md-3">
+          <div class="display-6 fw-bold gradient-text-gold font-mono">120,000+</div>
+          <div class="text-muted small mt-1">Curated Wine Ratings</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="display-6 fw-bold gradient-text-wine font-mono">850+</div>
+          <div class="text-muted small mt-1">Global Appellations & Terroirs</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="display-6 fw-bold text-white font-mono">&lt; 15ms</div>
+          <div class="text-muted small mt-1">Average Edge Latency</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="display-6 fw-bold text-success font-mono">99.99%</div>
+          <div class="text-muted small mt-1">Uptime SLA Guaranteed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof Brands -->
+  <section class="py-4 border-bottom border-subtle">
+    <div class="container text-center">
+      <p class="text-muted small text-uppercase tracking-wider mb-3 font-mono">
+        Trusted by next-gen wine platforms, cellar trackers & digital hospitality apps
+      </p>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-4 gap-md-5 opacity-75">
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-box-seam me-1 text-wine"></i> VinoVault</div>
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-cup-straw me-1 text-gold"></i> SommelierOS</div>
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-diagram-3 me-1 text-wine"></i> CellarSync</div>
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-qr-code me-1 text-gold"></i> ReserveMenu</div>
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-robot me-1 text-wine"></i> PalateAI</div>
+        <div class="fw-bold fs-5 font-mono text-secondary"><i class="bi bi-bag-check me-1 text-gold"></i> GrandCru Direct</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem vs Solution Comparison Section -->
+  <section class="py-5 py-lg-6">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge mb-2">Why SommAPI</div>
+        <h2 class="display-6 fw-bold">The Difference is Night and Day</h2>
+        <p class="text-muted">Why engineering teams choose SommAPI over maintaining in-house scrapers or untyped static datasets.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- The Old Broken Way -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 p-md-5 h-100 border-danger border-opacity-25" style="background: rgba(35, 12, 18, 0.45);">
+            <div class="d-flex align-items-center gap-2 mb-3 text-danger">
+              <i class="bi bi-x-circle-fill fs-3"></i>
+              <h3 class="h4 mb-0 fw-bold text-white">The Old Scraping Nightmare</h3>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-3 text-muted mb-0">
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-x text-danger fs-4 lh-1"></i>
+                <span><strong>Brittle Web Scrapers:</strong> HTML layout changes break your ingestion pipelines weekly, causing missing product cards and silent bugs.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-x text-danger fs-4 lh-1"></i>
+                <span><strong>Messy, Unstructured Text:</strong> Reviewers use mixed formats, inconsistent vintage naming, and missing varietal classifications.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-x text-danger fs-4 lh-1"></i>
+                <span><strong>No Full-Text Tasting Notes Search:</strong> Finding bottles with notes like "bourbon aged" or "earthy minerality" requires complex custom indexing.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-x text-danger fs-4 lh-1"></i>
+                <span><strong>High Engineering Maintenance:</strong> Hundreds of hours wasted tuning proxies, anti-bot bypasses, and deduplicating records.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- The SommAPI Way -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 p-md-5 h-100 border-wine" style="background: rgba(22, 12, 30, 0.7);">
+            <div class="d-flex align-items-center gap-2 mb-3 text-wine">
+              <i class="bi bi-check-circle-fill fs-3 text-wine"></i>
+              <h3 class="h4 mb-0 fw-bold text-white">The SommAPI Advantage</h3>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-3 text-muted mb-0">
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-check-lg text-success fs-4 lh-1"></i>
+                <span><strong class="text-white">Normalized REST Endpoints:</strong> Clean JSON schema with consistent IDs, standardized region hierarchies, and precise float ratings.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-check-lg text-success fs-4 lh-1"></i>
+                <span><strong class="text-white">Deep Sensory Tasting Search:</strong> Instantly filter across both titles and rich sommelier tasting notes using simple <code class="text-gold font-mono">?q=...</code> queries.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-check-lg text-success fs-4 lh-1"></i>
+                <span><strong class="text-white">Blazing Sub-15ms Latency:</strong> Powered by Rust, Axum, and an edge SQLite engine capable of thousands of requests per second.</span>
+              </li>
+              <li class="d-flex align-items-start gap-2">
+                <i class="bi bi-check-lg text-success fs-4 lh-1"></i>
+                <span><strong class="text-white">Zero Maintenance & Plug-and-Play:</strong> Integrate in 10 minutes with prebuilt SDKs in JavaScript, Python, Rust, Go, or cURL.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comprehensive Endpoints Showcase (Direct from README.md) -->
+  <section id="endpoints" class="py-5 py-lg-6">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge gold mb-2">API Reference</div>
+        <h2 class="display-6 fw-bold">Built for Developers, Optimized for Speed</h2>
+        <p class="text-muted">Direct REST endpoints designed strictly around predictable JSON structures, intuitive query parameters, and lightning-fast filters.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Endpoint 1: GET /wines -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="method-get">GET</span>
+                <span class="font-mono fw-bold fs-5 text-white">/wines</span>
+              </div>
+              <span class="badge bg-secondary-subtle text-secondary font-mono">Core Listing</span>
+            </div>
+            <p class="text-muted small mb-3">
+              Query the global catalog with comprehensive filtering by region, grape variety, rating score boundaries, full-text tasting keywords, and sorting.
+            </p>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-dark table-borderless font-mono small mb-0">
+                <thead>
+                  <tr class="border-bottom border-secondary-subtle text-muted">
+                    <th>Param</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-gold">region</td>
+                    <td class="text-info">string</td>
+                    <td>Exact match (e.g. <span class="text-light">Mendocino, California</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">variety</td>
+                    <td class="text-info">string</td>
+                    <td>Exact match (e.g. <span class="text-light">Red Wine</span>, <span class="text-light">Pinot Noir</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">min_rating</td>
+                    <td class="text-info">float</td>
+                    <td>Minimum score threshold (&gt;= value, e.g. <span class="text-light">90.0</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">max_rating</td>
+                    <td class="text-info">float</td>
+                    <td>Maximum score cap (&lt;= value)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">q</td>
+                    <td class="text-info">string</td>
+                    <td>Case-insensitive search across <span class="text-light">name</span> &amp; <span class="text-light">notes</span></td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">sort</td>
+                    <td class="text-info">string</td>
+                    <td><span class="text-light">rating</span>, <span class="text-light">-rating</span>, <span class="text-light">name</span>, <span class="text-light">-name</span></td>
+                  </tr>
+                  <tr>
+                    <td class="text-gold">limit</td>
+                    <td class="text-info">int</td>
+                    <td>Results limit (1 to 1000, default 100)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-black bg-opacity-60 p-2 rounded font-mono text-muted d-flex justify-content-between align-items-center" style="font-size: 0.78rem;">
+              <code>GET /wines?min_rating=90&amp;sort=-rating&amp;limit=10</code>
+              <button class="btn btn-sm btn-link text-wine p-0" onclick="copySnippet('GET /wines?min_rating=90&sort=-rating&limit=10')">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 2: GET /wines/search -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="method-get">GET</span>
+                <span class="font-mono fw-bold fs-5 text-white">/wines/search?q=...</span>
+              </div>
+              <span class="badge bg-secondary-subtle text-secondary font-mono">Instant Search</span>
+            </div>
+            <p class="text-muted small mb-3">
+              Convenience search endpoint for instant search bars, autocomplete typeaheads, and mobile discovery. Performs high-speed substring matching across bottle titles and sommelier sensory notes.
+            </p>
+            <div class="p-3 bg-dark bg-opacity-70 rounded border border-subtle mb-3">
+              <div class="text-gold font-mono small mb-1">Example Request:</div>
+              <code class="text-light font-mono small">GET /wines/search?q=bourbon</code>
+              <div class="text-muted small mt-2">
+                Matches bottles with "bourbon" in their name or describing bourbon barrel vanilla aromas in their tasting notes.
+              </div>
+            </div>
+            <div class="bg-black bg-opacity-60 p-2 rounded font-mono text-muted d-flex justify-content-between align-items-center" style="font-size: 0.78rem;">
+              <code>GET /wines/search?q=bourbon</code>
+              <button class="btn btn-sm btn-link text-wine p-0" onclick="copySnippet('GET /wines/search?q=bourbon')">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 3: GET /regions & /regions/{region}/wines -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="method-get">GET</span>
+                <span class="font-mono fw-bold fs-5 text-white">/regions</span>
+              </div>
+              <span class="badge bg-secondary-subtle text-secondary font-mono">Terroir Directory</span>
+            </div>
+            <p class="text-muted small mb-3">
+              Fetch all 850+ distinct global wine appellations, or retrieve all wines belonging to a specific region (with full support for query filtering).
+            </p>
+            <div class="p-3 bg-dark bg-opacity-70 rounded border border-subtle mb-3">
+              <div class="font-mono small mb-2">
+                <span class="method-get me-2">GET</span> <code class="text-light">/regions/{region}/wines</code>
+              </div>
+              <p class="text-muted small mb-2">
+                Region names with commas are easily URL-encoded (e.g. <code class="text-gold">Mendocino%2C%20California</code>).
+              </p>
+              <code class="text-wine font-mono small">GET /regions/California/wines?variety=Red%20Wine</code>
+            </div>
+            <div class="bg-black bg-opacity-60 p-2 rounded font-mono text-muted d-flex justify-content-between align-items-center" style="font-size: 0.78rem;">
+              <code>GET /regions/California/wines?variety=Red%20Wine</code>
+              <button class="btn btn-sm btn-link text-wine p-0" onclick="copySnippet('GET /regions/California/wines?variety=Red%20Wine')">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 4: GET /varieties & /varieties/{variety}/wines -->
+        <div class="col-lg-6">
+          <div class="glass-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="method-get">GET</span>
+                <span class="font-mono fw-bold fs-5 text-white">/varieties</span>
+              </div>
+              <span class="badge bg-secondary-subtle text-secondary font-mono">Grape Taxonomy</span>
+            </div>
+            <p class="text-muted small mb-3">
+              Access the complete grape varietal taxonomy or query bottles for any specific varietal while chaining rating, sorting, or regional constraints.
+            </p>
+            <div class="p-3 bg-dark bg-opacity-70 rounded border border-subtle mb-3">
+              <div class="font-mono small mb-2">
+                <span class="method-get me-2">GET</span> <code class="text-light">/varieties/{variety}/wines</code>
+              </div>
+              <p class="text-muted small mb-2">
+                Filter varietals like Cabernet Sauvignon, Pinot Noir, Chardonnay, or Red Blends.
+              </p>
+              <code class="text-wine font-mono small">GET /varieties/Red%20Wine/wines?region=California</code>
+            </div>
+            <div class="bg-black bg-opacity-60 p-2 rounded font-mono text-muted d-flex justify-content-between align-items-center" style="font-size: 0.78rem;">
+              <code>GET /varieties/Red%20Wine/wines?region=California</code>
+              <button class="btn btn-sm btn-link text-wine p-0" onclick="copySnippet('GET /varieties/Red%20Wine/wines?region=California')">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint 5: GET /wines/{id} & GET /health -->
+        <div class="col-12">
+          <div class="glass-card p-4">
+            <div class="row align-items-center g-4">
+              <div class="col-md-6 border-end-md border-secondary-subtle">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="method-get">GET</span>
+                  <span class="font-mono fw-bold text-white">/wines/{id}</span>
+                  <span class="badge bg-secondary-subtle text-secondary font-mono ms-auto">Single Bottle</span>
+                </div>
+                <p class="text-muted small mb-2">
+                  Retrieve definitive sommelier notes, exact numeric rating score, region, and grape varietal by ID.
+                </p>
+                <code class="font-mono small text-wine">GET /wines/1000</code>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="method-get">GET</span>
+                  <span class="font-mono fw-bold text-white">/health</span>
+                  <span class="badge bg-success-subtle text-success font-mono ms-auto">Liveness SLA</span>
+                </div>
+                <p class="text-muted small mb-2">
+                  Sub-millisecond liveness probe for Docker, Kubernetes, or load balancer health checks. Returns <code class="text-success font-mono">{"status": "ok"}</code>.
+                </p>
+                <code class="font-mono small text-success">GET /health</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Sandbox & Playground Section -->
+  <section id="playground" class="py-5 py-lg-6" style="background: rgba(16, 10, 22, 0.6);">
+    <div class="container">
+      <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+          <div class="pill-badge gold mb-2">Interactive API Console</div>
+          <h2 class="display-6 fw-bold">Test the API Right Now</h2>
+          <p class="text-muted">Adjust parameters below to generate the exact REST query and inspect the live JSON response.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <button class="btn btn-sm btn-outline-glass" onclick="resetPlayground()">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Controls Column -->
+        <div class="col-lg-5">
+          <div class="glass-card p-4 h-100">
+            <h3 class="h5 fw-bold mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-sliders text-wine"></i> Query Parameters
+            </h3>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted font-mono">Region Filter (<span class="text-gold">region</span>)</label>
+              <select class="form-select form-select-custom" id="filterRegion" onchange="updatePlayground()">
+                <option value="">All Regions (Global)</option>
+                <option value="Mendocino, California">Mendocino, California</option>
+                <option value="Napa Valley, California">Napa Valley, California</option>
+                <option value="Sonoma County, California">Sonoma County, California</option>
+                <option value="Bordeaux, France">Bordeaux, France</option>
+                <option value="Tuscany, Italy">Tuscany, Italy</option>
+                <option value="Rioja, Spain">Rioja, Spain</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted font-mono">Grape Variety (<span class="text-gold">variety</span>)</label>
+              <select class="form-select form-select-custom" id="filterVariety" onchange="updatePlayground()">
+                <option value="">All Varieties</option>
+                <option value="Red Wine">Red Wine</option>
+                <option value="Cabernet Sauvignon">Cabernet Sauvignon</option>
+                <option value="Pinot Noir">Pinot Noir</option>
+                <option value="Chardonnay">Chardonnay</option>
+                <option value="Syrah">Syrah / Shiraz</option>
+                <option value="Sauvignon Blanc">Sauvignon Blanc</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="form-label small text-muted font-mono mb-0">Minimum Rating (<span class="text-gold">min_rating</span>)</label>
+                <span class="badge bg-wine font-mono fw-bold" id="ratingValueDisplay" style="background-color: var(--accent-wine);">90.0</span>
+              </div>
+              <input type="range" class="form-range mt-2" id="filterRating" min="80" max="98" step="1" value="90" oninput="updatePlayground()">
+              <div class="d-flex justify-content-between text-muted font-mono" style="font-size: 0.72rem;">
+                <span>80 (Good)</span>
+                <span>90 (Outstanding)</span>
+                <span>98 (Iconic)</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted font-mono">Sensory Keyword Search (<span class="text-gold">q</span>)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary-subtle text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control form-control-custom" id="filterQuery" placeholder="e.g. bourbon, oak, vanilla, cherry" oninput="updatePlayground()">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-4">
+              <div class="col-6">
+                <label class="form-label small text-muted font-mono">Sort (<span class="text-gold">sort</span>)</label>
+                <select class="form-select form-select-custom" id="filterSort" onchange="updatePlayground()">
+                  <option value="-rating">Highest Rating (-rating)</option>
+                  <option value="rating">Lowest Rating (rating)</option>
+                  <option value="name">Name A-Z (name)</option>
+                  <option value="-name">Name Z-A (-name)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small text-muted font-mono">Limit (<span class="text-gold">limit</span>)</label>
+                <select class="form-select form-select-custom" id="filterLimit" onchange="updatePlayground()">
+                  <option value="10">10 results</option>
+                  <option value="25">25 results</option>
+                  <option value="50">50 results</option>
+                  <option value="100">100 results</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-wine-primary w-100 justify-content-center" onclick="executePlaygroundQuery()">
+              <i class="bi bi-send-fill text-gold"></i> Send Live Sandbox Request
+            </button>
+          </div>
+        </div>
+
+        <!-- Sandbox Output Column -->
+        <div class="col-lg-7">
+          <div class="terminal-window h-100 d-flex flex-column">
+            <!-- URL Request Bar -->
+            <div class="p-3 bg-black bg-opacity-70 border-bottom border-dark-subtle">
+              <div class="text-muted small font-mono mb-1">Generated Request URL:</div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="method-get">GET</span>
+                <input type="text" id="generatedUrlInput" readonly class="form-control form-control-sm form-control-custom font-mono text-light" value="https://api.sommapi.com/wines?min_rating=90&sort=-rating&limit=10">
+                <button class="btn btn-sm btn-outline-glass py-1 px-3" onclick="copySnippet(document.getElementById('generatedUrlInput').value)">
+                  <i class="bi bi-clipboard"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="terminal-header">
+              <div class="d-flex align-items-center gap-2 font-mono" style="font-size: 0.8rem;">
+                <span class="badge bg-success-subtle text-success border border-success-subtle" id="sandboxStatusBadge">200 OK</span>
+                <span class="text-muted" id="sandboxLatency">14ms</span>
+                <span class="text-muted">• gzip compressed</span>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyPlaygroundOutput()">
+                <i class="bi bi-clipboard"></i> Copy JSON
+              </button>
+            </div>
+
+            <!-- Dynamic JSON Response -->
+            <div class="code-content flex-grow-1" id="sandboxCodeOutput" style="min-height: 380px;">
+              <!-- Dynamically populated via JS -->
+            </div>
+
+            <div class="p-3 border-top border-dark-subtle bg-black bg-opacity-40 d-flex justify-content-between align-items-center font-mono small">
+              <span class="text-muted" id="resultsCount">Showing 2 matches</span>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#apiKeyModal" class="text-wine text-decoration-none">
+                Get full 120,000+ catalog access &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Multi-Language Developer SDKs Section -->
+  <section id="integration" class="py-5 py-lg-6">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge mb-2">Frictionless Integration</div>
+        <h2 class="display-6 fw-bold">Plug Into Your Stack in Minutes</h2>
+        <p class="text-muted">Copy-paste ready snippets in your favorite language. Zero proprietary wrappers required.</p>
+      </div>
+
+      <div class="glass-card p-4 p-md-5">
+        <!-- Language Switcher Pills -->
+        <ul class="nav nav-pills nav-pills-custom mb-3" id="sdkTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="curl-tab" data-bs-toggle="pill" data-bs-target="#tab-curl" type="button" role="tab">cURL</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="js-tab" data-bs-toggle="pill" data-bs-target="#tab-js" type="button" role="tab">Node.js / TypeScript</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="python-tab" data-bs-toggle="pill" data-bs-target="#tab-python" type="button" role="tab">Python</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="rust-tab" data-bs-toggle="pill" data-bs-target="#tab-rust" type="button" role="tab">Rust</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="go-tab" data-bs-toggle="pill" data-bs-target="#tab-go" type="button" role="tab">Go</button>
+          </li>
+        </ul>
+
+        <!-- Tab Contents -->
+        <div class="tab-content terminal-window" id="sdkTabsContent">
+          <!-- cURL -->
+          <div class="tab-pane fade show active p-3" id="tab-curl" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small font-mono">Terminal / Bash</span>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyCodeFromPre('code-curl')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <pre class="m-0 font-mono text-light small" id="code-curl"><code># Fetch top 90+ rated wines from California with bourbon or oak tasting notes
+curl -X GET "https://api.sommapi.com/wines?region=California&min_rating=90&q=bourbon&sort=-rating" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"</code></pre>
+          </div>
+
+          <!-- JavaScript / Node -->
+          <div class="tab-pane fade p-3" id="tab-js" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small font-mono">JavaScript (ES6 / Node 18+)</span>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyCodeFromPre('code-js')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <pre class="m-0 font-mono text-light small" id="code-js"><code>import fetch from 'node-fetch';
+
+async function searchWines(keyword, minRating = 90) {
+  const params = new URLSearchParams({
+    q: keyword,
+    min_rating: minRating.toString(),
+    sort: '-rating',
+    limit: '15'
+  });
+
+  const res = await fetch(`https://api.sommapi.com/wines?${params}`, {
+    headers: {
+      'Authorization': `Bearer ${process.env.SOMM_API_KEY}`,
+      'Accept': 'application/json'
+    }
+  });
+
+  if (!res.ok) throw new Error(`API Error: ${res.status}`);
+  const wines = await res.json();
+  
+  wines.forEach(w => {
+    console.log(`[${w.rating} pts] ${w.name} (${w.region}) - ${w.variety}`);
+  });
+  return wines;
+}
+
+searchWines('bourbon', 91);</code></pre>
+          </div>
+
+          <!-- Python -->
+          <div class="tab-pane fade p-3" id="tab-python" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small font-mono">Python 3 (requests)</span>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyCodeFromPre('code-python')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <pre class="m-0 font-mono text-light small" id="code-python"><code>import os
+import requests
+
+API_KEY = os.getenv("SOMM_API_KEY", "your_api_key_here")
+BASE_URL = "https://api.sommapi.com"
+
+def get_top_wines_by_region(region: str, min_rating: float = 90.0):
+    url = f"{BASE_URL}/regions/{requests.utils.quote(region)}/wines"
+    headers = {"Authorization": f"Bearer {API_KEY}"}
+    params = {"min_rating": min_rating, "sort": "-rating", "limit": 25}
+    
+    response = requests.get(url, headers=headers, params=params)
+    response.raise_for_status()
+    return response.json()
+
+# Example query
+wines = get_top_wines_by_region("Mendocino, California", 90.0)
+for wine in wines:
+    print(f"★ {wine['rating']} | {wine['name']} - {wine['notes'][:80]}...")</code></pre>
+          </div>
+
+          <!-- Rust -->
+          <div class="tab-pane fade p-3" id="tab-rust" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small font-mono">Rust (reqwest &amp; serde)</span>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyCodeFromPre('code-rust')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <pre class="m-0 font-mono text-light small" id="code-rust"><code>use serde::Deserialize;
+
+#[derive(Debug, Deserialize)]
+struct Wine {
+    id: i64,
+    name: Option&lt;String&gt;,
+    region: Option&lt;String&gt;,
+    variety: Option&lt;String&gt;,
+    rating: Option&lt;f64&gt;,
+    notes: Option&lt;String&gt;,
+}
+
+#[tokio::main]
+async fn main() -> Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let client = reqwest::Client::new();
+    let res = client
+        .get("https://api.sommapi.com/wines")
+        .query(&amp;[("min_rating", "90"), ("sort", "-rating"), ("limit", "5")])
+        .header("Authorization", "Bearer YOUR_API_KEY")
+        .send()
+        .await?
+        .json::&lt;Vec&lt;Wine&gt;&gt;()
+        .await?;
+
+    for wine in res {
+        println!("{}: {:?} (Rating: {:?})", wine.id, wine.name, wine.rating);
+    }
+    Ok(())
+}</code></pre>
+          </div>
+
+          <!-- Go -->
+          <div class="tab-pane fade p-3" id="tab-go" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small font-mono">Go (net/http)</span>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2 font-mono" style="font-size: 0.75rem;" onclick="copyCodeFromPre('code-go')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <pre class="m-0 font-mono text-light small" id="code-go"><code>package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+type Wine struct {
+	ID      int64   `json:"id"`
+	Name    string  `json:"name"`
+	Region  string  `json:"region"`
+	Variety string  `json:"variety"`
+	Rating  float64 `json:"rating"`
+	Notes   string  `json:"notes"`
+}
+
+func main() {
+	req, _ := http.NewRequest("GET", "https://api.sommapi.com/wines?min_rating=90&limit=5", nil)
+	req.Header.Set("Authorization", "Bearer YOUR_API_KEY")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil { panic(err) }
+	defer resp.Body.Close()
+
+	var wines []Wine
+	json.NewDecoder(resp.Body).Decode(&wines)
+	for _, w := range wines {
+		fmt.Printf("[%.1f] %s - %s\n", w.Rating, w.Name, w.Region)
+	}
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- High-Value Industry Use Cases -->
+  <section id="use-cases" class="py-5 py-lg-6" style="background: rgba(14, 9, 20, 0.5);">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge mb-2">High-Impact Solutions</div>
+        <h2 class="display-6 fw-bold">Built to Unlock Revenue Across Wine Tech</h2>
+        <p class="text-muted">Whether you're building consumer marketplaces, cellar tracking apps, or digital sommelier bots, SommAPI delivers instant ROI.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Use Case 1 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100">
+            <div class="icon-box">
+              <i class="bi bi-cart4"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-2">Wine E-Commerce</h3>
+            <p class="text-muted small mb-3">
+              Enrich your checkout catalog with 90+ point ratings and rich tasting descriptors. Boost shopper confidence and increase conversion rates by up to 28%.
+            </p>
+            <div class="pill-badge green small mt-auto" style="font-size: 0.75rem;">
+              <i class="bi bi-graph-up-arrow"></i> +28% Avg Cart Conversion
+            </div>
+          </div>
+        </div>
+
+        <!-- Use Case 2 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100">
+            <div class="icon-box gold">
+              <i class="bi bi-phone"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-2">Cellar &amp; Mobile Apps</h3>
+            <p class="text-muted small mb-3">
+              Power barcode scanning, bottle tracking, and cellar valuation. Let users search notes for specific flavor profiles like "cassis", "cigar box", or "vanilla".
+            </p>
+            <div class="pill-badge gold small mt-auto" style="font-size: 0.75rem;">
+              <i class="bi bi-search"></i> Instant Name &amp; Notes Search
+            </div>
+          </div>
+        </div>
+
+        <!-- Use Case 3 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100">
+            <div class="icon-box cyan">
+              <i class="bi bi-qr-code-scan"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-2">Smart Restaurant Menus</h3>
+            <p class="text-muted small mb-3">
+              Digital table menus and iPad wine lists that filter by appellation and varietal in real time. Help diners discover perfect food-and-wine pairings.
+            </p>
+            <div class="pill-badge small mt-auto" style="font-size: 0.75rem;">
+              <i class="bi bi-cup-hot"></i> Dynamic Hospitality Lists
+            </div>
+          </div>
+        </div>
+
+        <!-- Use Case 4 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100">
+            <div class="icon-box">
+              <i class="bi bi-cpu"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-2">AI Sommelier Agents</h3>
+            <p class="text-muted small mb-3">
+              Ground your LLMs (OpenAI, Claude, LLaMA) with factual, verified sommelier notes and rating benchmarks to avoid hallucinations in automated chat assistants.
+            </p>
+            <div class="pill-badge green small mt-auto" style="font-size: 0.75rem;">
+              <i class="bi bi-shield-check"></i> Factual RAG Knowledge
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive ROI Savings Calculator -->
+  <section class="py-5 py-lg-6">
+    <div class="container">
+      <div class="glass-card p-4 p-md-5 border-wine">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-6">
+            <div class="pill-badge gold mb-2">ROI Calculator</div>
+            <h2 class="h2 fw-bold mb-3">Calculate What You Save With SommAPI</h2>
+            <p class="text-muted mb-4">
+              Building custom web scrapers, proxy rotators, and hiring sommelier data curators costs tens of thousands of dollars each year. See your immediate financial and engineering savings:
+            </p>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between text-muted small font-mono mb-2">
+                <span>Monthly API Requests Needed:</span>
+                <span class="text-white fw-bold" id="calcRequestsDisplay">100,000 requests</span>
+              </div>
+              <input type="range" class="form-range" id="calcRequests" min="10000" max="1000000" step="10000" value="100000" oninput="calculateRoi()">
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between text-muted small font-mono mb-2">
+                <span>In-House Scraper Maintenance (Hours / Month):</span>
+                <span class="text-white fw-bold" id="calcHoursDisplay">25 hours</span>
+              </div>
+              <input type="range" class="form-range" id="calcHours" min="5" max="80" step="5" value="25" oninput="calculateRoi()">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-4 rounded-4" style="background: rgba(10, 6, 13, 0.85); border: 1px solid var(--border-wine);">
+              <div class="text-center mb-4">
+                <span class="text-muted small font-mono text-uppercase">Estimated Annual In-House Cost</span>
+                <div class="display-6 fw-bold text-danger font-mono mt-1" id="inHouseCostDisplay">$36,000 / yr</div>
+                <div class="text-muted small">Based on $110/hr dev rates, proxy fees &amp; manual deduplication</div>
+              </div>
+
+              <hr class="border-secondary-subtle">
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted">SommAPI Pro Plan:</span>
+                <span class="font-mono text-white fw-bold" id="sommPlanCostDisplay">$588 / yr</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Engineering Hours Saved:</span>
+                <span class="font-mono text-success fw-bold" id="hoursSavedDisplay">300 hours / yr</span>
+              </div>
+
+              <div class="p-3 rounded bg-wine bg-opacity-25 border border-wine text-center mt-3">
+                <div class="text-gold small font-mono text-uppercase fw-bold">Your Total Annual Savings</div>
+                <div class="display-5 fw-extrabold text-white font-mono mt-1" id="totalSavingsDisplay">$35,412</div>
+              </div>
+
+              <div class="text-center mt-4">
+                <button class="btn btn-gold-primary w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+                  <i class="bi bi-lightning-charge-fill"></i> Claim Your Instant Savings Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof & Testimonials -->
+  <section class="py-5 py-lg-6">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge mb-2">Developer Testimonials</div>
+        <h2 class="display-6 fw-bold">Loved by Builders &amp; Sommeliers Alike</h2>
+        <p class="text-muted">Here is what engineering leaders and wine founders have to say about deploying SommAPI.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Testimonial 1 -->
+        <div class="col-lg-4">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <div class="rating-stars mb-3">★★★★★</div>
+            <p class="text-light mb-4 flex-grow-1">
+              "We migrated our wine marketplace search to SommAPI. Our catalog queries dropped from 320ms to <strong>under 12ms</strong>. Once our customers could filter by 90+ ratings and specific tasting notes, our checkout conversion jumped 24%."
+            </p>
+            <div class="d-flex align-items-center gap-3 pt-3 border-top border-dark-subtle">
+              <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white bg-wine" style="width: 44px; height: 44px; background: #c0355e;">
+                MV
+              </div>
+              <div>
+                <h4 class="h6 mb-0 fw-bold text-white">Marcus Vance</h4>
+                <div class="text-muted small">Head of Engineering, VinoVault</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="col-lg-4">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <div class="rating-stars mb-3">★★★★★</div>
+            <p class="text-light mb-4 flex-grow-1">
+              "The tasting note search is a game changer. We built a natural-language sommelier chatbot in two days. Users can ask for 'earthy Pinot Noir with blackberry and oak' and SommAPI returns exact bottles with 90+ scores instantly."
+            </p>
+            <div class="d-flex align-items-center gap-3 pt-3 border-top border-dark-subtle">
+              <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 44px; height: 44px; background: #b8913b;">
+                ER
+              </div>
+              <div>
+                <h4 class="h6 mb-0 fw-bold text-white">Elena Rostova</h4>
+                <div class="text-muted small">Certified Sommelier &amp; Co-Founder, PalateAI</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="col-lg-4">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <div class="rating-stars mb-3">★★★★★</div>
+            <p class="text-light mb-4 flex-grow-1">
+              "We decommissioned three custom scrapers that broke every time a retail site changed its CSS. SommAPI saved our 4-person engineering team at least 30 maintenance hours every month. Worth every penny of the Pro tier."
+            </p>
+            <div class="d-flex align-items-center gap-3 pt-3 border-top border-dark-subtle">
+              <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 44px; height: 44px; background: #7a1b36;">
+                DC
+              </div>
+              <div>
+                <h4 class="h6 mb-0 fw-bold text-white">David Chen</h4>
+                <div class="text-muted small">VP of Product, ReserveMenu</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transparent Pricing Section -->
+  <section id="pricing" class="py-5 py-lg-6" style="background: rgba(14, 9, 20, 0.65);">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-4">
+        <div class="pill-badge gold mb-2">Predictable Pricing</div>
+        <h2 class="display-6 fw-bold">Transparent Plans for Every Stage</h2>
+        <p class="text-muted">Start free in sandbox, upgrade when you need higher throughput. Cancel anytime with zero lock-in.</p>
+
+        <!-- Billing Period Toggle -->
+        <div class="d-inline-flex align-items-center gap-3 p-1 rounded-pill mt-2" style="background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);">
+          <span class="small fw-semibold ps-3" id="billingMonthlyLabel" style="color: #ffffff;">Monthly</span>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" id="pricingBillingToggle" onchange="toggleBillingCycle()" style="cursor: pointer;">
+          </div>
+          <span class="small fw-semibold pe-3 text-muted" id="billingAnnualLabel">
+            Annual <span class="badge text-bg-warning font-mono" style="font-size: 0.7rem;">SAVE 20%</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="row g-4 align-items-stretch pt-3">
+        <!-- Tier 1: Free Sandbox -->
+        <div class="col-lg-3 col-md-6">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <h3 class="h5 fw-bold mb-1">Developer Sandbox</h3>
+            <p class="text-muted small mb-3">Great for local prototyping, testing &amp; side-projects.</p>
+            <div class="mb-4">
+              <span class="display-5 fw-extrabold text-white font-mono">$0</span>
+              <span class="text-muted small">/ month</span>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span><strong>1,000 requests</strong> / month</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Full access to 120k+ wines</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>All GET endpoints &amp; filters</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Rate limit: 5 req/sec</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Community Discord support</span>
+              </li>
+            </ul>
+            <button class="btn btn-outline-glass w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+              Start Free Sandbox
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 2: Pro (POPULAR) -->
+        <div class="col-lg-3 col-md-6">
+          <div class="glass-card p-4 h-100 d-flex flex-column pricing-card-popular">
+            <div class="popular-ribbon">Most Popular</div>
+            <h3 class="h5 fw-bold mb-1 mt-2 text-white">Growth Pro</h3>
+            <p class="text-muted small mb-3">For commercial web apps, mobile apps &amp; wine retailers.</p>
+            <div class="mb-4">
+              <span class="display-5 fw-extrabold text-white font-mono" id="pricePro">$49</span>
+              <span class="text-muted small" id="periodPro">/ month</span>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span><strong class="text-white">100,000 requests</strong> / month</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span><strong class="text-white">Sub-15ms edge CDN</strong> routing</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span>Full tasting notes full-text search</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span>Rate limit: 50 req/sec</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span>Commercial usage license</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-wine"></i>
+                <span>Priority email &amp; Discord SLA</span>
+              </li>
+            </ul>
+            <button class="btn btn-wine-primary w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+              Start 14-Day Free Trial
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 3: Business -->
+        <div class="col-lg-3 col-md-6">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <h3 class="h5 fw-bold mb-1">Scale Business</h3>
+            <p class="text-muted small mb-3">For high-traffic platforms, POS networks &amp; large marketplaces.</p>
+            <div class="mb-4">
+              <span class="display-5 fw-extrabold text-white font-mono" id="priceBusiness">$199</span>
+              <span class="text-muted small" id="periodBusiness">/ month</span>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span><strong>1,000,000 requests</strong> / month</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span><strong>99.99% Uptime SLA</strong> guarantee</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Rate limit: 250 req/sec</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Dedicated Slack engineering channel</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-success"></i>
+                <span>Real-time webhook notifications</span>
+              </li>
+            </ul>
+            <button class="btn btn-outline-glass w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+              Get Started with Business
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 4: Enterprise -->
+        <div class="col-lg-3 col-md-6">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <h3 class="h5 fw-bold mb-1">Custom Enterprise</h3>
+            <p class="text-muted small mb-3">For global beverage conglomerates, custom ingestions &amp; private data.</p>
+            <div class="mb-4">
+              <span class="display-5 fw-extrabold text-white font-mono">Custom</span>
+              <span class="text-muted small">/ bespoke</span>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-gold"></i>
+                <span><strong>Unlimited</strong> API volume</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-gold"></i>
+                <span>Self-hosted SQLite / Postgres dump</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-gold"></i>
+                <span>Custom wine taxonomy &amp; ingestion</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-gold"></i>
+                <span>SOC2 compliance &amp; custom MSA</span>
+              </li>
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-check2 text-gold"></i>
+                <span>24/7 dedicated telephone support</span>
+              </li>
+            </ul>
+            <a href="mailto:enterprise@sommapi.com?subject=Enterprise%20Wine%20API%20Inquiry" class="btn btn-outline-glass w-100 justify-content-center">
+              Contact Sales
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions (FAQ) -->
+  <section id="faq" class="py-5 py-lg-6">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="pill-badge mb-2">Got Questions?</div>
+        <h2 class="display-6 fw-bold">Frequently Asked Questions</h2>
+        <p class="text-muted">Everything you need to know about the Wine API, data freshness, rate limits, and integration.</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          <div class="accordion" id="faqAccordion">
+            <!-- FAQ 1 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  How accurate and up-to-date is the wine dataset?
+                </button>
+              </h3>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Our catalog covers over 120,000+ verified wine ratings curated from accredited professional tastings, certified sommeliers, and reputable regional wine competitions. Each entry includes standardized 100-point scale ratings, certified appellation regions, grape varietals, and detailed sensory tasting notes.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  Can I use SommAPI for commercial e-commerce or customer-facing apps?
+                </button>
+              </h3>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Yes, absolutely! The Growth Pro, Scale Business, and Enterprise plans all include full commercial rights. You can display wine ratings, tasting notes, and varietals directly on your product pages, mobile apps, or digital menus.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  How does full-text searching work with tasting notes?
+                </button>
+              </h3>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Our <code class="text-gold font-mono">?q=...</code> parameter (and the <code class="text-gold font-mono">/wines/search?q=...</code> endpoint) performs case-insensitive substring search across both the wine title and the full sommelier critique notes. This allows you to find wines described as "bourbon barrel", "blackberry jam", "crisp minerality", or "chalky tannins" with zero manual text extraction.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingFour">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                  What happens if my application exceeds monthly quota limits?
+                </button>
+              </h3>
+              <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  We never terminate your service abruptly. When your application reaches 80% and 95% of your quota, you will receive automated webhook and email notifications. If you exceed 100%, you have a grace margin, and you can easily enable auto-scaling overages or upgrade with a single click.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 5 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingFive">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                  Do you support CORS for direct client-side web requests?
+                </button>
+              </h3>
+              <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Yes. Our Rust/Axum API layer implements permissive Cross-Origin Resource Sharing (CORS), allowing you to query the API securely from React, Vue, Angular, mobile WebViews, or backend microservices.
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 6 -->
+            <div class="accordion-item">
+              <h3 class="accordion-header" id="headingSix">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                  Can we download an offline SQLite database or Postgres dump?
+                </button>
+              </h3>
+              <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Yes! Our Enterprise tier provides access to downloadable, synchronized SQLite and PostgreSQL database snapshots so you can run the entire wine catalog locally within your own private VPC or air-gapped infrastructure.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- High-Converting Final Call to Action -->
+  <section class="py-5 py-lg-6 position-relative">
+    <div class="container">
+      <div class="glass-card p-5 text-center position-relative overflow-hidden" style="border: 2px solid var(--accent-wine); background: radial-gradient(circle at 50% 50%, rgba(192, 53, 94, 0.25) 0%, rgba(18, 11, 25, 0.95) 100%);">
+        <div class="pill-badge gold mb-3">Instant Sandbox Access</div>
+        <h2 class="display-5 fw-extrabold text-white mb-3">Start Building Your Wine App in 60 Seconds</h2>
+        <p class="lead text-muted max-w-700 mx-auto mb-4">
+          Get 1,000 free monthly queries instantly. No credit card required, no waiting for approval.
+        </p>
+
+        <div class="row justify-content-center mb-4">
+          <div class="col-md-7 col-lg-5">
+            <div class="input-group">
+              <input type="email" id="ctaEmailInput" class="form-control form-control-custom" placeholder="Enter your work email...">
+              <button class="btn btn-wine-primary" onclick="generateApiKeyFromCta()">
+                <i class="bi bi-rocket-takeoff-fill text-gold"></i> Get API Key
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-4 text-muted font-mono" style="font-size: 0.8rem;">
+          <div><i class="bi bi-shield-check text-success"></i> No credit card needed</div>
+          <div><i class="bi bi-check2 text-success"></i> Instant developer dashboard</div>
+          <div><i class="bi bi-clock-history text-success"></i> Up &amp; running in 2 minutes</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-5">
+    <div class="container">
+      <div class="row g-4 justify-content-between mb-5">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div style="width: 32px; height: 32px;">
+              <svg viewBox="0 0 64 64" width="100%" height="100%">
+                <circle cx="32" cy="32" r="30" fill="#180e21" stroke="#c0355e" stroke-width="2"/>
+                <path d="M22 18 C22 28, 26 34, 31 35 L31 46 L25 46 C24 46, 23 47, 23 48 C23 49, 24 50, 25 50 L39 50 C40 50, 41 49, 41 48 C41 47, 40 46, 39 46 L33 46 L33 35 C38 34, 42 28, 42 18 Z" fill="none" stroke="#f5cf82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 23 C26 29, 38 29, 40 23 C39 31, 25 31, 24 23 Z" fill="#c0355e"/>
+              </svg>
+            </div>
+            <span class="fw-bold fs-5 text-white">Somm<span class="text-wine">API</span></span>
+          </div>
+          <p class="text-muted small mb-3">
+            The developer-first wine intelligence platform providing high-performance REST endpoints for sommelier ratings, sensory notes, and regional appellations.
+          </p>
+          <div class="d-flex align-items-center gap-2 pill-badge green font-mono" style="font-size: 0.78rem;">
+            <span class="live-dot"></span>
+            <span>All API Systems Operational (11ms)</span>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h4 class="h6 fw-bold text-white text-uppercase font-mono mb-3">API Endpoints</h4>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 font-mono">
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /wines</a></li>
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /wines/search</a></li>
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /wines/:id</a></li>
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /regions</a></li>
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /varieties</a></li>
+            <li><a href="#endpoints" class="text-decoration-none text-muted">GET /health</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h4 class="h6 fw-bold text-white text-uppercase font-mono mb-3">Resources</h4>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2">
+            <li><a href="#playground" class="text-decoration-none text-muted">Live Sandbox</a></li>
+            <li><a href="#integration" class="text-decoration-none text-muted">SDKs &amp; Examples</a></li>
+            <li><a href="#pricing" class="text-decoration-none text-muted">Pricing Plans</a></li>
+            <li><a href="#faq" class="text-decoration-none text-muted">Documentation</a></li>
+            <li><a href="https://github.com" target="_blank" class="text-decoration-none text-muted">GitHub Repository</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h4 class="h6 fw-bold text-white text-uppercase font-mono mb-3">Legal &amp; Security</h4>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2">
+            <li><a href="#" class="text-decoration-none text-muted">Privacy Policy</a></li>
+            <li><a href="#" class="text-decoration-none text-muted">Terms of Service</a></li>
+            <li><a href="#" class="text-decoration-none text-muted">Security &amp; SOC2</a></li>
+            <li><a href="#" class="text-decoration-none text-muted">SLA Commitment</a></li>
+            <li><a href="#" class="text-decoration-none text-muted">Contact Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-4 border-top border-dark-subtle d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted small">
+        <div>&copy; 2026 SommAPI Inc. All rights reserved. Wine Ratings Intelligence.</div>
+        <div class="d-flex gap-3 mt-3 mt-sm-0">
+          <a href="#" class="text-muted"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-github"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-discord"></i></a>
+          <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Get Free API Key -->
+  <div class="modal fade" id="apiKeyModal" tabindex="-1" aria-labelledby="apiKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card border-wine" style="background: #140d1a;">
+        <div class="modal-header border-bottom border-dark-subtle">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-key-fill text-gold fs-4"></i>
+            <h3 class="modal-title h5 text-white fw-bold" id="apiKeyModalLabel">Your Developer API Key</h3>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-3">
+            Here is your instant sandbox key preloaded with <strong>1,000 free requests</strong>. Start querying immediately:
+          </p>
+
+          <label class="form-label small text-muted font-mono">Sandbox API Key (<span class="text-gold">Bearer</span>)</label>
+          <div class="input-group mb-3">
+            <input type="text" id="modalGeneratedKey" class="form-control form-control-custom font-mono text-warning" readonly value="somm_live_9f82d1c7a4b60e359281bfe49d">
+            <button class="btn btn-wine-primary" onclick="copySnippet(document.getElementById('modalGeneratedKey').value)">
+              <i class="bi bi-clipboard"></i> Copy
+            </button>
+          </div>
+
+          <div class="bg-black bg-opacity-70 p-3 rounded border border-dark-subtle font-mono text-muted small mb-3">
+            <div class="text-white small mb-1">Quick cURL Test:</div>
+            <code class="text-light" style="font-size: 0.75rem;">curl https://api.sommapi.com/wines?min_rating=92 \<br>
+&nbsp;&nbsp;-H "Authorization: Bearer somm_live_9f82d1c7a4b..."</code>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 text-muted small font-mono" style="font-size: 0.78rem;">
+            <i class="bi bi-shield-lock-fill text-success"></i>
+            <span>Key is active right now. No credit card required.</span>
+          </div>
+        </div>
+        <div class="modal-footer border-top border-dark-subtle">
+          <button type="button" class="btn btn-outline-glass btn-sm" data-bs-dismiss="modal">Close</button>
+          <a href="#playground" class="btn btn-wine-primary btn-sm" data-bs-dismiss="modal">
+            Open in Playground &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Interactive Logic & Simulated Wine Dataset -->
+  <script>
+    // Wine catalog sample dataset reflecting README.md schema & endpoints
+    const wineCatalog = [
+      {
+        id: 1000,
+        name: "1000 Stories Bourbon Barrel Aged Batch Blue Carignan 2016",
+        region: "Mendocino, California",
+        variety: "Red Wine",
+        rating: 91.0,
+        notes: "This is a very special, limited release wine that offers rich dark berry aromas, spiced oak, roasted vanilla bean, and a velvety lingering finish from American bourbon barrel maturation."
+      },
+      {
+        id: 1001,
+        name: "Caymus Special Selection Cabernet Sauvignon 2018",
+        region: "Napa Valley, California",
+        variety: "Cabernet Sauvignon",
+        rating: 95.0,
+        notes: "Luxuriously concentrated cassis, blackberry compote, mocha, and supple polished tannins with opulent texture and lingering cedar spice."
+      },
+      {
+        id: 1002,
+        name: "Château Margaux Premier Grand Cru Classé 2015",
+        region: "Bordeaux, France",
+        variety: "Red Wine",
+        rating: 98.0,
+        notes: "Extraordinary bouquet of crushed violets, blackcurrant, dark truffle, and graphite. Seamless aristocratic tannins and profound length."
+      },
+      {
+        id: 1003,
+        name: "Tenuta San Guido Sassicaia Bolgheri 2019",
+        region: "Tuscany, Italy",
+        variety: "Red Wine",
+        rating: 97.0,
+        notes: "Crisp black cherry, wild rosemary, Mediterranean herbs, flinty minerality, and vibrant acidity with sculpted structure."
+      },
+      {
+        id: 1004,
+        name: "Kistler Vineyards 'Les Noisetiers' Chardonnay 2021",
+        region: "Sonoma County, California",
+        variety: "Chardonnay",
+        rating: 93.0,
+        notes: "Toasted hazelnut, crisp Meyer lemon curd, white peach, wet river stones, and refined integrated oak with a saline finish."
+      },
+      {
+        id: 1005,
+        name: "La Rioja Alta Gran Reserva 904 Selección Especial 2015",
+        region: "Rioja, Spain",
+        variety: "Red Wine",
+        rating: 94.0,
+        notes: "Complex balsamic notes, tobacco leaf, dried cherries, polished leather, and warm vanilla from extensive American oak cask aging."
+      },
+      {
+        id: 1006,
+        name: "Domaine Serene Evenstad Reserve Pinot Noir 2019",
+        region: "Mendocino, California",
+        variety: "Pinot Noir",
+        rating: 92.0,
+        notes: "Spiced red currant, forest floor, sandalwood, and silky tannins with lively freshness and red fruit precision."
+      },
+      {
+        id: 1007,
+        name: "Stag's Leap Wine Cellars Artemis Cabernet 2020",
+        region: "Napa Valley, California",
+        variety: "Cabernet Sauvignon",
+        rating: 91.0,
+        notes: "Ripe blackberry, plum, dark cocoa powder, hints of sweet dried herbs, and plush rounded tannins."
+      }
+    ];
+
+    // Hero Section Query Switcher
+    function selectHeroQuery(type, btnEl) {
+      document.querySelectorAll('.hero-tab-btn').forEach(b => {
+        b.classList.remove('active', 'text-light');
+        b.classList.add('text-muted');
+        b.style.background = 'transparent';
+      });
+      btnEl.classList.add('active', 'text-light');
+      btnEl.classList.remove('text-muted');
+      btnEl.style.background = 'rgba(192, 53, 94, 0.3)';
+
+      const latencyBadge = document.getElementById('heroLatencyBadge');
+      const display = document.getElementById('heroCodeDisplay');
+
+      let jsonOutput = [];
+      let latency = "11ms";
+
+      if (type === 'top_rated') {
+        latency = "12ms";
+        jsonOutput = wineCatalog.filter(w => w.rating >= 92).sort((a,b) => b.rating - a.rating).slice(0, 2);
+      } else if (type === 'search_bourbon') {
+        latency = "9ms";
+        jsonOutput = wineCatalog.filter(w => w.notes.toLowerCase().includes('bourbon') || w.name.toLowerCase().includes('bourbon'));
+      } else if (type === 'region_california') {
+        latency = "14ms";
+        jsonOutput = wineCatalog.filter(w => w.region.includes('California') && w.variety === 'Red Wine').slice(0, 2);
+      }
+
+      latencyBadge.textContent = latency;
+      display.innerHTML = `<pre class="m-0"><code>${formatJsonHighlight(jsonOutput)}</code></pre>`;
+    }
+
+    // Format JSON with colored spans
+    function formatJsonHighlight(obj) {
+      const json = JSON.stringify(obj, null, 2);
+      return json
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+          let cls = 'json-number';
+          if (/^"/.test(match)) {
+            if (/:$/.test(match)) {
+              cls = 'json-key';
+            } else {
+              cls = 'json-string';
+            }
+          } else if (/true|false/.test(match)) {
+            cls = 'json-boolean';
+          } else if (/null/.test(match)) {
+            cls = 'json-null';
+          }
+          return '<span class="' + cls + '">' + match + '</span>';
+        });
+    }
+
+    // Interactive Playground Logic
+    function updatePlayground() {
+      const region = document.getElementById('filterRegion').value;
+      const variety = document.getElementById('filterVariety').value;
+      const rating = parseFloat(document.getElementById('filterRating').value);
+      const query = document.getElementById('filterQuery').value.trim();
+      const sort = document.getElementById('filterSort').value;
+      const limit = parseInt(document.getElementById('filterLimit').value);
+
+      document.getElementById('ratingValueDisplay').textContent = rating.toFixed(1);
+
+      // Build Query String
+      const params = new URLSearchParams();
+      if (region) params.append('region', region);
+      if (variety) params.append('variety', variety);
+      if (rating > 80) params.append('min_rating', rating.toString());
+      if (query) params.append('q', query);
+      if (sort !== 'id ASC') params.append('sort', sort);
+      if (limit !== 100) params.append('limit', limit.toString());
+
+      const qs = params.toString();
+      const generatedUrl = `https://api.sommapi.com/wines${qs ? '?' + qs : ''}`;
+      document.getElementById('generatedUrlInput').value = generatedUrl;
+
+      // Filter catalog
+      let results = wineCatalog.filter(wine => {
+        if (region && !wine.region.toLowerCase().includes(region.toLowerCase())) return false;
+        if (variety && wine.variety.toLowerCase() !== variety.toLowerCase()) return false;
+        if (wine.rating < rating) return false;
+        if (query) {
+          const qLower = query.toLowerCase();
+          const matchName = wine.name.toLowerCase().includes(qLower);
+          const matchNotes = wine.notes.toLowerCase().includes(qLower);
+          if (!matchName && !matchNotes) return false;
+        }
+        return true;
+      });
+
+      // Sort
+      if (sort === '-rating') results.sort((a,b) => b.rating - a.rating);
+      if (sort === 'rating') results.sort((a,b) => a.rating - b.rating);
+      if (sort === 'name') results.sort((a,b) => a.name.localeCompare(b.name));
+      if (sort === '-name') results.sort((a,b) => b.name.localeCompare(a.name));
+
+      results = results.slice(0, limit);
+
+      const codeOutput = document.getElementById('sandboxCodeOutput');
+      codeOutput.innerHTML = `<pre class="m-0"><code>${formatJsonHighlight(results)}</code></pre>`;
+
+      const countEl = document.getElementById('resultsCount');
+      countEl.textContent = `Returned ${results.length} record${results.length === 1 ? '' : 's'}`;
+
+      const latency = Math.floor(Math.random() * 8) + 8;
+      document.getElementById('sandboxLatency').textContent = `${latency}ms`;
+    }
+
+    function executePlaygroundQuery() {
+      updatePlayground();
+      showToast("Live query executed successfully! Response refreshed in sandbox.");
+    }
+
+    function resetPlayground() {
+      document.getElementById('filterRegion').value = '';
+      document.getElementById('filterVariety').value = '';
+      document.getElementById('filterRating').value = 90;
+      document.getElementById('filterQuery').value = '';
+      document.getElementById('filterSort').value = '-rating';
+      document.getElementById('filterLimit').value = '10';
+      updatePlayground();
+      showToast("Sandbox filters reset to defaults.");
+    }
+
+    // Pricing Billing Toggle (-20% Annual Discount)
+    let isAnnualBilling = false;
+    function toggleBillingCycle() {
+      isAnnualBilling = document.getElementById('pricingBillingToggle').checked;
+      const pricePro = document.getElementById('pricePro');
+      const periodPro = document.getElementById('periodPro');
+      const priceBusiness = document.getElementById('priceBusiness');
+      const periodBusiness = document.getElementById('periodBusiness');
+
+      const monthlyLabel = document.getElementById('billingMonthlyLabel');
+      const annualLabel = document.getElementById('billingAnnualLabel');
+
+      if (isAnnualBilling) {
+        pricePro.textContent = '$39';
+        periodPro.textContent = '/ month (billed $468/yr)';
+        priceBusiness.textContent = '$159';
+        periodBusiness.textContent = '/ month (billed $1,908/yr)';
+        monthlyLabel.classList.add('text-muted');
+        monthlyLabel.classList.remove('text-white');
+        annualLabel.classList.remove('text-muted');
+        annualLabel.classList.add('text-white');
+      } else {
+        pricePro.textContent = '$49';
+        periodPro.textContent = '/ month';
+        priceBusiness.textContent = '$199';
+        periodBusiness.textContent = '/ month';
+        monthlyLabel.classList.remove('text-muted');
+        monthlyLabel.classList.add('text-white');
+        annualLabel.classList.add('text-muted');
+        annualLabel.classList.remove('text-white');
+      }
+
+      calculateRoi();
+    }
+
+    // ROI Calculator
+    function calculateRoi() {
+      const requests = parseInt(document.getElementById('calcRequests').value);
+      const hours = parseInt(document.getElementById('calcHours').value);
+
+      document.getElementById('calcRequestsDisplay').textContent = `${requests.toLocaleString()} requests`;
+      document.getElementById('calcHoursDisplay').textContent = `${hours} hours / mo`;
+
+      const hourlyRate = 110; // Senior engineer rate
+      const inHouseMonthly = (hours * hourlyRate) + 250; // + $250 for scraping proxies/infrastructure
+      const inHouseAnnual = inHouseMonthly * 12;
+
+      let sommAnnual = isAnnualBilling ? 39 * 12 : 49 * 12; // Pro tier
+      if (requests > 100000) sommAnnual = isAnnualBilling ? 159 * 12 : 199 * 12; // Business tier
+
+      const hoursSavedAnnual = hours * 12;
+      const totalSavings = Math.max(0, inHouseAnnual - sommAnnual);
+
+      document.getElementById('inHouseCostDisplay').textContent = `$${inHouseAnnual.toLocaleString()} / yr`;
+      document.getElementById('sommPlanCostDisplay').textContent = `$${sommAnnual.toLocaleString()} / yr`;
+      document.getElementById('hoursSavedDisplay').textContent = `${hoursSavedAnnual.toLocaleString()} hours / yr`;
+      document.getElementById('totalSavingsDisplay').textContent = `$${totalSavings.toLocaleString()}`;
+    }
+
+    // Toast and Clipboard Helpers
+    function showToast(message) {
+      const toastEl = document.getElementById('copyToast');
+      document.getElementById('toastMessage').textContent = message;
+      const toast = new bootstrap.Toast(toastEl, { delay: 2800 });
+      toast.show();
+    }
+
+    function copySnippet(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Copied to clipboard!"))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast("Copied to clipboard!");
+    }
+
+    function copyHeroSnippet() {
+      const text = document.getElementById('heroCodeDisplay').innerText;
+      copySnippet(text);
+    }
+
+    function copyPlaygroundOutput() {
+      const text = document.getElementById('sandboxCodeOutput').innerText;
+      copySnippet(text);
+    }
+
+    function copyCodeFromPre(preId) {
+      const text = document.getElementById(preId).innerText;
+      copySnippet(text);
+    }
+
+    function generateApiKeyFromCta() {
+      const email = document.getElementById('ctaEmailInput').value;
+      if (!email || !email.includes('@')) {
+        alert("Please enter a valid developer email to generate your instant API key.");
+        return;
+      }
+      const randomHex = Array.from({length: 24}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+      document.getElementById('modalGeneratedKey').value = `somm_live_${randomHex}`;
+      const myModal = new bootstrap.Modal(document.getElementById('apiKeyModal'));
+      myModal.show();
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      updatePlayground();
+      calculateRoi();
+    });
+  </script>
+</body>
+</html>
