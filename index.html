@@ -538,10 +538,13 @@
 
           <h1 class="display-2 fw-extrabold mb-3 lh-sm text-gold">SommAPI</h1>
 
-          <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
+          <div class="d-flex flex-column flex-sm-row flex-wrap gap-3 justify-content-center justify-content-lg-start mb-4">
             <button class="btn btn-wine-primary btn-lg" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
               <i class="bi bi-lightning-charge-fill text-gold"></i> Get Started
             </button>
+            <a href="docs.html" class="btn btn-outline-glass btn-lg">
+              <i class="bi bi-book-half text-gold"></i> API Documentation
+            </a>
             <a href="#playground" class="btn btn-outline-glass btn-lg">
               <i class="bi bi-play-circle-fill text-wine"></i> Test Live Sandbox
             </a>
@@ -1220,7 +1223,7 @@ struct Wine {
 }
 
 #[tokio::main]
-async fn main() -> Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     let client = reqwest::Client::new();
     let res = client
         .get("https://api.sommapi.com/wines")
@@ -1858,11 +1861,12 @@ func main() {
         <div class="col-6 col-md-3 col-lg-2">
           <h4 class="h6 fw-bold text-white text-uppercase font-mono mb-3">Resources</h4>
           <ul class="list-unstyled small text-muted d-flex flex-column gap-2">
+            <li><a href="docs.html" class="text-decoration-none text-muted">API Documentation</a></li>
             <li><a href="#playground" class="text-decoration-none text-muted">Live Sandbox</a></li>
             <li><a href="#integration" class="text-decoration-none text-muted">SDKs &amp; Examples</a></li>
             <li><a href="#pricing" class="text-decoration-none text-muted">Pricing Plans</a></li>
             <li><a href="#about" class="text-decoration-none text-muted">About Us</a></li>
-            <li><a href="#faq" class="text-decoration-none text-muted">Documentation</a></li>
+            <li><a href="#faq" class="text-decoration-none text-muted">FAQ</a></li>
             <li><a href="https://github.com" target="_blank" class="text-decoration-none text-muted">GitHub Repository</a></li>
           </ul>
         </div>
