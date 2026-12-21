@@ -437,12 +437,6 @@
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
-    /* Comparison Table */
-    .table-compare th, .table-compare td {
-      padding: 1rem 1.25rem;
-      border-color: rgba(255, 255, 255, 0.07);
-    }
-
     /* Rating Stars */
     .rating-stars {
       color: var(--accent-gold);
@@ -570,7 +564,7 @@
           <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-4 pt-2 text-muted font-mono" style="font-size: 0.82rem;">
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-check2-circle text-success fs-6"></i>
-              <span>1,000 Free Reqs / Mo</span>
+              <span>Free Subset Tier (Sign-Up)</span>
             </div>
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-shield-check text-success fs-6"></i>
@@ -758,7 +752,7 @@
     </div>
   </section>
 
-  <!-- Comprehensive Endpoints Showcase (Direct from README.md) -->
+  <!-- Comprehensive Endpoints Showcase -->
   <section id="endpoints" class="py-5 py-lg-6">
     <div class="container">
       <div class="text-center max-w-700 mx-auto mb-5">
@@ -1516,7 +1510,7 @@ func main() {
       <div class="text-center max-w-700 mx-auto mb-4">
         <div class="pill-badge gold mb-2">Predictable Pricing</div>
         <h2 class="display-6 fw-bold">Transparent Plans for Every Stage</h2>
-        <p class="text-muted">Start free in sandbox, upgrade when you need higher throughput. Cancel anytime with zero lock-in.</p>
+        <p class="text-muted">Start free with a subset of wine data, upgrade when you need higher throughput. Cancel anytime with zero lock-in.</p>
 
         <!-- Billing Period Toggle -->
         <div class="d-inline-flex align-items-center gap-3 p-1 rounded-pill mt-2" style="background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle);">
@@ -1531,11 +1525,11 @@ func main() {
       </div>
 
       <div class="row g-4 align-items-stretch pt-3">
-        <!-- Tier 1: Free Sandbox -->
+        <!-- Tier 1: Free -->
         <div class="col-lg-3 col-md-6">
           <div class="glass-card p-4 h-100 d-flex flex-column">
-            <h3 class="h5 fw-bold mb-1">Developer Sandbox</h3>
-            <p class="text-muted small mb-3">Great for local prototyping, testing &amp; side-projects.</p>
+            <h3 class="h5 fw-bold mb-1">Free</h3>
+            <p class="text-muted small mb-3">Limited access to wine data. Requires sign-up.</p>
             <div class="mb-4">
               <span class="display-5 fw-extrabold text-white font-mono">$0</span>
               <span class="text-muted small">/ month</span>
@@ -1543,11 +1537,11 @@ func main() {
             <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
               <li class="d-flex align-items-center gap-2">
                 <i class="bi bi-check2 text-success"></i>
-                <span><strong>1,000 requests</strong> / month</span>
+                <span><strong>Full access</strong> to a small subset of wine data</span>
               </li>
               <li class="d-flex align-items-center gap-2">
                 <i class="bi bi-check2 text-success"></i>
-                <span>Full access to 120k+ wines</span>
+                <span><strong>Requires sign-up</strong></span>
               </li>
               <li class="d-flex align-items-center gap-2">
                 <i class="bi bi-check2 text-success"></i>
@@ -1563,7 +1557,7 @@ func main() {
               </li>
             </ul>
             <button class="btn btn-outline-glass w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
-              Start Free Sandbox
+              Sign Up Free
             </button>
           </div>
         </div>
@@ -1581,7 +1575,7 @@ func main() {
             <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mb-4 flex-grow-1">
               <li class="d-flex align-items-center gap-2">
                 <i class="bi bi-check-circle-fill text-wine"></i>
-                <span><strong class="text-white">100,000 requests</strong> / month</span>
+                <span><strong class="text-white">1,000 API calls</strong> / day</span>
               </li>
               <li class="d-flex align-items-center gap-2">
                 <i class="bi bi-check-circle-fill text-wine"></i>
@@ -1792,10 +1786,10 @@ func main() {
   <section class="py-5 py-lg-6 position-relative">
     <div class="container">
       <div class="glass-card p-5 text-center position-relative overflow-hidden" style="border: 2px solid var(--accent-wine); background: radial-gradient(circle at 50% 50%, rgba(192, 53, 94, 0.25) 0%, rgba(18, 11, 25, 0.95) 100%);">
-        <div class="pill-badge gold mb-3">Instant Sandbox Access</div>
+        <div class="pill-badge gold mb-3">Instant Subset Access</div>
         <h2 class="display-5 fw-extrabold text-white mb-3">Start Building Your Wine App in 60 Seconds</h2>
         <p class="lead text-muted max-w-700 mx-auto mb-4">
-          Get 1,000 free monthly queries instantly. No credit card required, no waiting for approval.
+          Sign up for free access to a small subset of wine data instantly. No credit card required.
         </p>
 
         <div class="row justify-content-center mb-4">
@@ -1902,10 +1896,10 @@ func main() {
         </div>
         <div class="modal-body p-4">
           <p class="text-muted small mb-3">
-            Here is your instant sandbox key preloaded with <strong>1,000 free requests</strong>. Start querying immediately:
+            Sign-up complete — here is your free key with access to a <strong>small subset of wine data</strong>. Start querying immediately:
           </p>
 
-          <label class="form-label small text-muted font-mono">Sandbox API Key (<span class="text-gold">Bearer</span>)</label>
+          <label class="form-label small text-muted font-mono">Free Subset API Key (<span class="text-gold">Bearer</span>)</label>
           <div class="input-group mb-3">
             <input type="text" id="modalGeneratedKey" class="form-control form-control-custom font-mono text-warning" readonly value="somm_live_9f82d1c7a4b60e359281bfe49d">
             <button class="btn btn-wine-primary" onclick="copySnippet(document.getElementById('modalGeneratedKey').value)">
@@ -1939,7 +1933,6 @@ func main() {
 
   <!-- Interactive Logic & Simulated Wine Dataset -->
   <script>
-    // Wine catalog sample dataset reflecting README.md schema & endpoints
     const wineCatalog = [
       {
         id: 1000,
@@ -2007,7 +2000,6 @@ func main() {
       }
     ];
 
-    // Hero Section Query Switcher
     function selectHeroQuery(type, btnEl) {
       document.querySelectorAll('.hero-tab-btn').forEach(b => {
         b.classList.remove('active', 'text-light');
@@ -2039,7 +2031,6 @@ func main() {
       display.innerHTML = `<pre class="m-0"><code>${formatJsonHighlight(jsonOutput)}</code></pre>`;
     }
 
-    // Format JSON with colored spans
     function formatJsonHighlight(obj) {
       const json = JSON.stringify(obj, null, 2);
       return json
@@ -2061,7 +2052,6 @@ func main() {
         });
     }
 
-    // Interactive Playground Logic
     function updatePlayground() {
       const region = document.getElementById('filterRegion').value;
       const variety = document.getElementById('filterVariety').value;
@@ -2072,7 +2062,6 @@ func main() {
 
       document.getElementById('ratingValueDisplay').textContent = rating.toFixed(1);
 
-      // Build Query String
       const params = new URLSearchParams();
       if (region) params.append('region', region);
       if (variety) params.append('variety', variety);
@@ -2085,7 +2074,6 @@ func main() {
       const generatedUrl = `https://api.sommapi.com/wines${qs ? '?' + qs : ''}`;
       document.getElementById('generatedUrlInput').value = generatedUrl;
 
-      // Filter catalog
       let results = wineCatalog.filter(wine => {
         if (region && !wine.region.toLowerCase().includes(region.toLowerCase())) return false;
         if (variety && wine.variety.toLowerCase() !== variety.toLowerCase()) return false;
@@ -2099,7 +2087,6 @@ func main() {
         return true;
       });
 
-      // Sort
       if (sort === '-rating') results.sort((a,b) => b.rating - a.rating);
       if (sort === 'rating') results.sort((a,b) => a.rating - b.rating);
       if (sort === 'name') results.sort((a,b) => a.name.localeCompare(b.name));
@@ -2133,7 +2120,6 @@ func main() {
       showToast("Sandbox filters reset to defaults.");
     }
 
-    // Pricing Billing Toggle (-20% Annual Discount)
     let isAnnualBilling = false;
     function toggleBillingCycle() {
       isAnnualBilling = document.getElementById('pricingBillingToggle').checked;
@@ -2168,7 +2154,6 @@ func main() {
       calculateRoi();
     }
 
-    // ROI Calculator
     function calculateRoi() {
       const requests = parseInt(document.getElementById('calcRequests').value);
       const hours = parseInt(document.getElementById('calcHours').value);
@@ -2176,12 +2161,12 @@ func main() {
       document.getElementById('calcRequestsDisplay').textContent = `${requests.toLocaleString()} requests`;
       document.getElementById('calcHoursDisplay').textContent = `${hours} hours / mo`;
 
-      const hourlyRate = 110; // Senior engineer rate
-      const inHouseMonthly = (hours * hourlyRate) + 250; // + $250 for scraping proxies/infrastructure
+      const hourlyRate = 110;
+      const inHouseMonthly = (hours * hourlyRate) + 250;
       const inHouseAnnual = inHouseMonthly * 12;
 
-      let sommAnnual = isAnnualBilling ? 39 * 12 : 49 * 12; // Pro tier
-      if (requests > 100000) sommAnnual = isAnnualBilling ? 159 * 12 : 199 * 12; // Business tier
+      let sommAnnual = isAnnualBilling ? 39 * 12 : 49 * 12;
+      if (requests > 100000) sommAnnual = isAnnualBilling ? 159 * 12 : 199 * 12;
 
       const hoursSavedAnnual = hours * 12;
       const totalSavings = Math.max(0, inHouseAnnual - sommAnnual);
@@ -2192,7 +2177,6 @@ func main() {
       document.getElementById('totalSavingsDisplay').textContent = `$${totalSavings.toLocaleString()}`;
     }
 
-    // Toast and Clipboard Helpers
     function showToast(message) {
       const toastEl = document.getElementById('copyToast');
       document.getElementById('toastMessage').textContent = message;
@@ -2250,7 +2234,6 @@ func main() {
       myModal.show();
     }
 
-    // Initialize on page load
     document.addEventListener('DOMContentLoaded', () => {
       updatePlayground();
       calculateRoi();
