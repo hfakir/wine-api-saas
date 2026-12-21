@@ -257,9 +257,10 @@
     .nav-link {
       color: var(--text-muted);
       font-weight: 500;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       transition: color 0.2s ease;
-      padding: 0.5rem 0.9rem !important;
+      padding: 0.5rem 0.6rem !important;
+      white-space: nowrap;
     }
 
     .nav-link:hover, .nav-link.active {
@@ -404,15 +405,6 @@
       background: var(--accent-wine);
     }
 
-    /* Testimonial Avatar */
-    .avatar-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid var(--accent-wine);
-      object-fit: cover;
-    }
-
     /* Toast Notification */
     .toast-container-custom {
       position: fixed;
@@ -521,6 +513,7 @@
           <li class="nav-item"><a class="nav-link" href="#use-cases">Solutions</a></li>
           <li class="nav-item"><a class="nav-link" href="#integration">SDKs</a></li>
           <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
           <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
           <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
             <button class="btn btn-wine-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
@@ -543,22 +536,20 @@
             <span>The #1 Rated Developer API for Wine Intelligence</span>
           </div>
 
-          <h1 class="display-4 fw-extrabold mb-3 lh-sm">
-            Enrich Your Wine Apps With <span class="gradient-text-wine">120,000+ Curated Ratings</span> & Tasting Notes.
-          </h1>
-
-          <p class="lead text-muted mb-4 fs-5">
-            Stop scraping fragile wine sites or dealing with stale spreadsheets. Access sub-15ms sommelier scores, sensory tasting descriptors, regional appellations, and vintage varietals via one clean, high-performance REST API.
-          </p>
+          <h1 class="display-2 fw-extrabold mb-3 lh-sm text-gold">SommAPI</h1>
 
           <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
             <button class="btn btn-wine-primary btn-lg" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
-              <i class="bi bi-lightning-charge-fill text-gold"></i> Get Your API Key Free
+              <i class="bi bi-lightning-charge-fill text-gold"></i> Get Started
             </button>
             <a href="#playground" class="btn btn-outline-glass btn-lg">
               <i class="bi bi-play-circle-fill text-wine"></i> Test Live Sandbox
             </a>
           </div>
+
+          <p class="lead text-muted mb-4 fs-5">
+            Enrich your apps with 120,000+ curated ratings, regional appellations, varietals, and tasting notes via clean REST endpoints with health checks and sub-15ms filtering.
+          </p>
 
           <!-- Micro Trust Signals -->
           <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-4 pt-2 text-muted font-mono" style="font-size: 0.82rem;">
@@ -1378,7 +1369,7 @@ func main() {
             <div class="pill-badge gold mb-2">ROI Calculator</div>
             <h2 class="h2 fw-bold mb-3">Calculate What You Save With SommAPI</h2>
             <p class="text-muted mb-4">
-              Building custom web scrapers, proxy rotators, and hiring sommelier data curators costs tens of thousands of dollars each year. See your immediate financial and engineering savings:
+              Building custom web scrapers, proxy rotators, and maintaining wine datasets manually costs tens of thousands of dollars each year. See your immediate financial and engineering savings:
             </p>
 
             <div class="mb-4">
@@ -1439,7 +1430,7 @@ func main() {
     <div class="container">
       <div class="text-center max-w-700 mx-auto mb-5">
         <div class="pill-badge mb-2">Developer Testimonials</div>
-        <h2 class="display-6 fw-bold">Loved by Builders &amp; Sommeliers Alike</h2>
+        <h2 class="display-6 fw-bold">Loved by Builders &amp; Hospitality Teams</h2>
         <p class="text-muted">Here is what engineering leaders and wine founders have to say about deploying SommAPI.</p>
       </div>
 
@@ -1468,7 +1459,7 @@ func main() {
           <div class="glass-card p-4 h-100 d-flex flex-column">
             <div class="rating-stars mb-3">★★★★★</div>
             <p class="text-light mb-4 flex-grow-1">
-              "The tasting note search is a game changer. We built a natural-language sommelier chatbot in two days. Users can ask for 'earthy Pinot Noir with blackberry and oak' and SommAPI returns exact bottles with 90+ scores instantly."
+              "The tasting note search is a game changer. We built a natural-language discovery assistant in two days. Users can ask for 'earthy Pinot Noir with blackberry and oak' and SommAPI returns exact bottles with 90+ scores instantly."
             </p>
             <div class="d-flex align-items-center gap-3 pt-3 border-top border-dark-subtle">
               <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 44px; height: 44px; background: #b8913b;">
@@ -1476,7 +1467,7 @@ func main() {
               </div>
               <div>
                 <h4 class="h6 mb-0 fw-bold text-white">Elena Rostova</h4>
-                <div class="text-muted small">Certified Sommelier &amp; Co-Founder, PalateAI</div>
+                <div class="text-muted small">Founder, PalateAI</div>
               </div>
             </div>
           </div>
@@ -1702,7 +1693,7 @@ func main() {
               </h3>
               <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                  Our catalog covers over 120,000+ verified wine ratings curated from accredited professional tastings, certified sommeliers, and reputable regional wine competitions. Each entry includes standardized 100-point scale ratings, certified appellation regions, grape varietals, and detailed sensory tasting notes.
+                  Our catalog covers over 120,000+ verified wine ratings curated from accredited tastings and structured regional records. Each entry includes standardized ratings, appellation regions, grape varietals, and tasting notes.
                 </div>
               </div>
             </div>
@@ -1730,7 +1721,7 @@ func main() {
               </h3>
               <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
                 <div class="accordion-body">
-                  Our <code class="text-gold font-mono">?q=...</code> parameter (and the <code class="text-gold font-mono">/wines/search?q=...</code> endpoint) performs case-insensitive substring search across both the wine title and the full sommelier critique notes. This allows you to find wines described as "bourbon barrel", "blackberry jam", "crisp minerality", or "chalky tannins" with zero manual text extraction.
+                  Our <code class="text-gold font-mono">?q=...</code> parameter (and the <code class="text-gold font-mono">/wines/search?q=...</code> endpoint) performs case-insensitive substring search across both the wine title and the full tasting notes. This allows you to find wines described as "bourbon barrel", "blackberry jam", "crisp minerality", or "chalky tannins" with zero manual text extraction.
                 </div>
               </div>
             </div>
@@ -1782,6 +1773,22 @@ func main() {
     </div>
   </section>
 
+  <!-- About Us Section -->
+  <section id="about" class="py-5 py-lg-6">
+    <div class="container">
+      <div class="glass-card p-4 p-md-5 border-wine">
+        <div class="pill-badge gold mb-2">About Us</div>
+        <h2 class="display-6 fw-bold mb-3">Built by an Avid Wine Advocate &amp; Technologist</h2>
+        <p class="text-muted mb-3">
+          SommAPI was created by an avid wine advocate and technologist with nearly 20 years of software engineering experience, focused on connecting reliable engineering systems with structured wine data.
+        </p>
+        <p class="text-muted mb-0">
+          Backed by the <code class="text-gold font-mono">wine-api-saas</code> specification, the platform exposes predictable <code class="text-gold font-mono">GET</code> endpoints—<code class="text-gold font-mono">/wines</code>, <code class="text-gold font-mono">/wines/search</code>, <code class="text-gold font-mono">/regions</code>, <code class="text-gold font-mono">/varieties</code>, and <code class="text-gold font-mono">/health</code>—with filtering, URL-encoded region paths, sorting, and clean JSON responses.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- High-Converting Final Call to Action -->
   <section class="py-5 py-lg-6 position-relative">
     <div class="container">
@@ -1828,7 +1835,7 @@ func main() {
             <span class="fw-bold fs-5 text-white">Somm<span class="text-wine">API</span></span>
           </div>
           <p class="text-muted small mb-3">
-            The developer-first wine intelligence platform providing high-performance REST endpoints for sommelier ratings, sensory notes, and regional appellations.
+            The developer-first wine intelligence platform providing high-performance REST endpoints for ratings, notes, and regional appellations.
           </p>
           <div class="d-flex align-items-center gap-2 pill-badge green font-mono" style="font-size: 0.78rem;">
             <span class="live-dot"></span>
@@ -1854,6 +1861,7 @@ func main() {
             <li><a href="#playground" class="text-decoration-none text-muted">Live Sandbox</a></li>
             <li><a href="#integration" class="text-decoration-none text-muted">SDKs &amp; Examples</a></li>
             <li><a href="#pricing" class="text-decoration-none text-muted">Pricing Plans</a></li>
+            <li><a href="#about" class="text-decoration-none text-muted">About Us</a></li>
             <li><a href="#faq" class="text-decoration-none text-muted">Documentation</a></li>
             <li><a href="https://github.com" target="_blank" class="text-decoration-none text-muted">GitHub Repository</a></li>
           </ul>
