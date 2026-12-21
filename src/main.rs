@@ -1,15 +1,24 @@
 use axum::{
     extract::{Path, Query, State},
-    http::StatusCode,
+    http::{header::AUTHORIZATION, Request, StatusCode},
+    middleware::{self, Next},
+    response::Response,
     routing::get,
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{sqlite::SqlitePoolOptions, FromRow, QueryBuilder, Sqlite, SqlitePool};
+use std::{collections::HashSet, fs, sync::Arc};
 use tower_http::cors::CorsLayer;
 
 type ApiError = (StatusCode, String);
+
+#[derive(Clone)]
+struct AppState {
+    pool: SqlitePool,
+    api_keys: Option<Arc<HashSet<String>>>,
+}
 
 #[derive(Serialize, Deserialize, FromRow)]
 struct Wine {
@@ -39,6 +48,55 @@ struct SearchParams {
 
 fn db_err(e: sqlx::Error) -> ApiError {
     (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
+}
+
+fn load_api_keys_from_env() -> Option<Arc<HashSet<String>>> {
+    let path = std::env::var("API_KEYS_FILE").ok()?;
+    let content = fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("failed to read API_KEYS_FILE ({path}): {e}"));
+
+    let keys: HashSet<String> = content
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(ToOwned::to_owned)
+        .collect();
+
+    Some(Arc::new(keys))
+}
+
+async fn api_key_auth(
+    State(state): State<AppState>,
+    req: Request<axum::body::Body>,
+    next: Next,
+) -> Result<Response, ApiError> {
+    let Some(valid_keys) = &state.api_keys else {
+        return Ok(next.run(req).await);
+    };
+
+    let auth_header = req
+        .headers()
+        .get(AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or((
+            StatusCode::UNAUTHORIZED,
+            "missing Authorization header".into(),
+        ))?;
+
+    let token = auth_header
+        .strip_prefix("Bearer ")
+        .or_else(|| auth_header.strip_prefix("ApiKey "))
+        .map(str::trim)
+        .ok_or((
+            StatusCode::UNAUTHORIZED,
+            "invalid Authorization header format".into(),
+        ))?;
+
+    if !valid_keys.contains(token) {
+        return Err((StatusCode::UNAUTHORIZED, "invalid API key".into()));
+    }
+
+    Ok(next.run(req).await)
 }
 
 async fn fetch_wines(pool: &SqlitePool, f: &Filters) -> Result<Vec<Wine>, ApiError> {
@@ -78,7 +136,7 @@ async fn fetch_wines(pool: &SqlitePool, f: &Filters) -> Result<Vec<Wine>, ApiErr
         qb.push(" OR notes LIKE ").push_bind(pat);
         qb.push(")");
     }
-    qb.push(" ORDER BY ").push(order); // whitelisted above
+    qb.push(" ORDER BY ").push(order);
     qb.push(" LIMIT ").push_bind(limit);
 
     qb.build_query_as::<Wine>()
@@ -92,21 +150,21 @@ async fn health() -> Json<Value> {
 }
 
 async fn list_wines(
-    State(pool): State<SqlitePool>,
+    State(state): State<AppState>,
     Query(f): Query<Filters>,
 ) -> Result<Json<Vec<Wine>>, ApiError> {
-    fetch_wines(&pool, &f).await.map(Json)
+    fetch_wines(&state.pool, &f).await.map(Json)
 }
 
 async fn get_wine(
-    State(pool): State<SqlitePool>,
+    State(state): State<AppState>,
     Path(id): Path<i64>,
 ) -> Result<Json<Wine>, ApiError> {
     sqlx::query_as::<_, Wine>(
         "SELECT id, name, region, variety, rating, notes FROM wine_ratings WHERE id = ?",
     )
     .bind(id)
-    .fetch_optional(&pool)
+    .fetch_optional(&state.pool)
     .await
     .map_err(db_err)?
     .map(Json)
@@ -114,54 +172,58 @@ async fn get_wine(
 }
 
 async fn search_wines(
-    State(pool): State<SqlitePool>,
+    State(state): State<AppState>,
     Query(p): Query<SearchParams>,
 ) -> Result<Json<Vec<Wine>>, ApiError> {
-    let f = Filters { q: Some(p.q), ..Default::default() };
-    fetch_wines(&pool, &f).await.map(Json)
+    let f = Filters {
+        q: Some(p.q),
+        ..Default::default()
+    };
+    fetch_wines(&state.pool, &f).await.map(Json)
 }
 
-async fn list_regions(State(pool): State<SqlitePool>) -> Result<Json<Vec<String>>, ApiError> {
+async fn list_regions(State(state): State<AppState>) -> Result<Json<Vec<String>>, ApiError> {
     sqlx::query_scalar(
         "SELECT DISTINCT region FROM wine_ratings WHERE region IS NOT NULL ORDER BY region",
     )
-    .fetch_all(&pool)
+    .fetch_all(&state.pool)
     .await
     .map(Json)
     .map_err(db_err)
 }
 
-async fn list_varieties(State(pool): State<SqlitePool>) -> Result<Json<Vec<String>>, ApiError> {
+async fn list_varieties(State(state): State<AppState>) -> Result<Json<Vec<String>>, ApiError> {
     sqlx::query_scalar(
         "SELECT DISTINCT variety FROM wine_ratings WHERE variety IS NOT NULL ORDER BY variety",
     )
-    .fetch_all(&pool)
+    .fetch_all(&state.pool)
     .await
     .map(Json)
     .map_err(db_err)
 }
 
 async fn wines_by_region(
-    State(pool): State<SqlitePool>,
+    State(state): State<AppState>,
     Path(region): Path<String>,
     Query(mut f): Query<Filters>,
 ) -> Result<Json<Vec<Wine>>, ApiError> {
     f.region = Some(region);
-    fetch_wines(&pool, &f).await.map(Json)
+    fetch_wines(&state.pool, &f).await.map(Json)
 }
 
 async fn wines_by_variety(
-    State(pool): State<SqlitePool>,
+    State(state): State<AppState>,
     Path(variety): Path<String>,
     Query(mut f): Query<Filters>,
 ) -> Result<Json<Vec<Wine>>, ApiError> {
     f.variety = Some(variety);
-    fetch_wines(&pool, &f).await.map(Json)
+    fetch_wines(&state.pool, &f).await.map(Json)
 }
 
-pub fn create_app(pool: SqlitePool) -> Router {
-    Router::new()
-        .route("/health", get(health))
+pub fn create_app_with_keys(pool: SqlitePool, api_keys: Option<Arc<HashSet<String>>>) -> Router {
+    let state = AppState { pool, api_keys };
+
+    let protected_routes = Router::new()
         .route("/wines", get(list_wines))
         .route("/wines/search", get(search_wines))
         .route("/wines/:id", get(get_wine))
@@ -169,8 +231,18 @@ pub fn create_app(pool: SqlitePool) -> Router {
         .route("/regions/:region/wines", get(wines_by_region))
         .route("/varieties", get(list_varieties))
         .route("/varieties/:variety/wines", get(wines_by_variety))
+        .route_layer(middleware::from_fn_with_state(state.clone(), api_key_auth));
+
+    Router::new()
+        .route("/health", get(health))
+        .merge(protected_routes)
         .layer(CorsLayer::permissive())
-        .with_state(pool)
+        .with_state(state)
+}
+
+pub fn create_app(pool: SqlitePool) -> Router {
+    let api_keys = load_api_keys_from_env();
+    create_app_with_keys(pool, api_keys)
 }
 
 #[tokio::main]
@@ -190,10 +262,10 @@ async fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::http::HeaderValue;
     use axum_test::TestServer;
 
-    async fn test_server() -> TestServer {
-        // A single connection keeps the in-memory database alive and shared.
+    async fn test_pool() -> SqlitePool {
         let pool = SqlitePoolOptions::new()
             .max_connections(1)
             .connect("sqlite::memory:")
@@ -210,10 +282,38 @@ mod tests {
         .unwrap();
 
         let rows = [
-            (1, "Alpha Red", "California", "Red Wine", 90.0, "bold cherry notes"),
-            (2, "Beta White", "Oregon", "White Wine", 85.5, "crisp citrus"),
-            (3, "Gamma Red", "Mendocino, California", "Red Wine", 92.0, "bourbon barrel oak"),
-            (4, "Delta Rose", "California", "Rose Wine", 88.0, "light berry"),
+            (
+                1,
+                "Alpha Red",
+                "California",
+                "Red Wine",
+                90.0,
+                "bold cherry notes",
+            ),
+            (
+                2,
+                "Beta White",
+                "Oregon",
+                "White Wine",
+                85.5,
+                "crisp citrus",
+            ),
+            (
+                3,
+                "Gamma Red",
+                "Mendocino, California",
+                "Red Wine",
+                92.0,
+                "bourbon barrel oak",
+            ),
+            (
+                4,
+                "Delta Rose",
+                "California",
+                "Rose Wine",
+                88.0,
+                "light berry",
+            ),
         ];
         for (id, name, region, variety, rating, notes) in rows {
             sqlx::query(
@@ -231,11 +331,42 @@ mod tests {
             .unwrap();
         }
 
-        TestServer::new(create_app(pool)).unwrap()
+        pool
+    }
+
+    async fn test_server() -> TestServer {
+        let pool = test_pool().await;
+        TestServer::new(create_app_with_keys(pool, None)).unwrap()
     }
 
     fn ids(wines: &[Wine]) -> Vec<i64> {
         wines.iter().map(|w| w.id).collect()
+    }
+
+    #[tokio::test]
+    async fn api_key_middleware_rejects_missing_and_invalid_keys() {
+        let pool = test_pool().await;
+        let keys = Arc::new(HashSet::from(["test-key-123".to_string()]));
+        let server = TestServer::new(create_app_with_keys(pool, Some(keys))).unwrap();
+
+        server.get("/health").await.assert_status_ok();
+        server
+            .get("/wines")
+            .await
+            .assert_status(StatusCode::UNAUTHORIZED);
+        server
+            .get("/wines")
+            .add_header(AUTHORIZATION, HeaderValue::from_static("Bearer wrong-key"))
+            .await
+            .assert_status(StatusCode::UNAUTHORIZED);
+        server
+            .get("/wines")
+            .add_header(
+                AUTHORIZATION,
+                HeaderValue::from_static("Bearer test-key-123"),
+            )
+            .await
+            .assert_status_ok();
     }
 
     #[tokio::test]
@@ -397,7 +528,10 @@ mod tests {
     #[tokio::test]
     async fn search_without_matches_returns_empty_list() {
         let server = test_server().await;
-        let res = server.get("/wines/search").add_query_param("q", "zzz").await;
+        let res = server
+            .get("/wines/search")
+            .add_query_param("q", "zzz")
+            .await;
         res.assert_status_ok();
         assert!(res.json::<Vec<Wine>>().is_empty());
     }
@@ -405,7 +539,10 @@ mod tests {
     #[tokio::test]
     async fn search_requires_q() {
         let server = test_server().await;
-        server.get("/wines/search").await.assert_status_bad_request();
+        server
+            .get("/wines/search")
+            .await
+            .assert_status_bad_request();
     }
 
     #[tokio::test]
