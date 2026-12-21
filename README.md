@@ -1,6 +1,8 @@
 # wine-api-saas
 
 **Live Demo / Landing Page:** https://hfakir.github.io/wine-api-saas/
+**API Docs:** https://hfakir.github.io/wine-api-saas/docs.html
+**Auth:** Send `Authorization: Bearer <API_KEY>` on wine endpoints (`/health` is public).
 
 # Wine Ratings API: GET Endpoints
 
